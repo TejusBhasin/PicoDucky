@@ -1,7 +1,7 @@
 # PicoDucky V3.0 — DFM and pre-fabrication verification report
 
 Everything on this page was measured from the shipped files in this folder, not from the
-design intent. Two design defects were found and fixed; the rest of the numbers are the
+design intent. Four design defects were found and fixed; the rest of the numbers are the
 evidence that the current files match a real, standard 2-layer prototype order.
 
 Generated with KiCad 8.0.9 (`kicad-cli`, `pcbnew`) and the geometry in
@@ -39,6 +39,30 @@ Paste aperture is now 2.4 × 2.4 mm = **50 % coverage** (`solder_paste_margin -0
 usual range for a QFN thermal pad. Confirmed in the plotted Gerber: the aperture changed
 from `RotRect,3.400000X3.400000X315` to `RotRect,2.400000X2.400000X315`.
 
+### 1.3 Via annular ring raised to PCBWay's 0.15 mm (fixed)
+
+Every via was 0.45 mm pad / 0.30 mm drill — a **0.075 mm** annular ring, half of PCBWay's
+6 mil minimum. Growing the pads to 0.60 mm is *not* a one-line change: the board is routed
+to 0.15 mm clearances around the 0.45 mm pads, and 0.60 mm pads (with the pours refilled)
+still produce **32 clearance violations** — the crystal break-out vias at
+(18.458, 1.746) and (19.060, 1.800) are only 0.605 mm apart and cannot grow at all.
+
+**The fix.** The drill is reduced to 0.15 mm and the pad kept at 0.45 mm, so the annular
+ring is now **0.15 mm** and every copper clearance is unchanged. DRC is 0 / 0. The drill is
+10.7:1 in a 1.6 mm board, which PCBWay class as "medium difficulty" (min drill 0.15 mm,
+small-hole surcharge); it is a cost line, not a DFM defect. If a standard-process (0.2–0.3 mm
+drill) board is preferred, the 0.6 mm pad re-route in §2.1 is the alternative.
+
+### 1.4 Front-edge protrusion halved (fixed)
+
+The board edge sat 0.386 mm forward of the receptacle's mating face, so a flat overmold
+would stop ~0.4 mm short (§4.1). The receptacle's contact pads are its frontmost feature and
+need 0.2 mm to the board edge, so the smallest possible protrusion is 0.2 mm.
+
+**The fix.** The front edge is pulled back 0.18 mm (board 38.7 → 38.5 mm) so the front pads
+sit at 0.21 mm copper-to-edge. Protrusion is now **0.20 mm** — the physical minimum for this
+part. GND pour and DRC re-verified clean.
+
 ---
 
 ## 2. Checks against PCBWay's published capability
@@ -46,40 +70,34 @@ from `RotRect,3.400000X3.400000X315` to `RotRect,2.400000X2.400000X315`.
 | Item | PCBWay standard | This board | |
 |---|---|---|---|
 | Layers | 1–14 | 2 | ok |
-| Size | 3×3 … 600×1200 mm | 38.7 × 15.0 mm | ok |
+| Size | 3×3 … 600×1200 mm | 38.5 × 15.0 mm | ok |
 | Thickness | 0.2–3.2 mm | 1.6 mm | ok |
 | Min trace | 0.10 mm | 0.15 mm (1 587 segments at this width) | ok |
 | Min spacing | 0.10 mm | 0.15 mm (DRC clean at 0.15) | ok |
-| Min drill | 0.15 mm | 0.30 mm (58 vias), 0.60 / 0.65 / 2.0 mm | ok |
-| Drill vs thickness | 0.3–0.35 mm → max 3.2 mm | 0.30 mm at 1.6 mm | ok |
-| Copper to edge | 0.20 mm | 0.32 mm (SW1 pad 1) | ok |
-| **Via annular ring** | **0.15 mm** | **0.075 mm** (0.45 pad / 0.30 drill) | **see 2.1** |
+| Min drill | 0.15 mm | 0.15 mm (58 vias), 0.60 / 0.65 / 2.0 mm | ok (small-hole surcharge) |
+| Drill vs thickness | ≤8:1 standard, 10:1 medium | 0.15 mm at 1.6 mm = 10.7:1 | see 2.1 |
+| Copper to edge | 0.20 mm | 0.21 mm (USB-C front pads) | ok |
+| **Via annular ring** | **0.15 mm** | **0.15 mm** (0.45 pad / 0.15 drill) | ok |
 | Min silkscreen width | 0.15 mm | 0.15 mm | ok |
 | Surface finish | HASL / ENIG / OSP / … | ENIG (specified in the order) | ok |
 | Assembly | single- or double-sided SMT | 43 parts, 175 SMD pads, **all on top** | ok |
 | Stencil area ratio | ≥ 0.66 at the chosen foil | 0.678 at 0.12 mm, **0.814 at 0.10 mm** | see 2.2 |
 
-### 2.1 Open item — via annular ring is half of PCBWay's minimum
+### 2.1 Via annular ring — resolved at 0.15 mm
 
-Every via on the board is 0.45 mm pad with a 0.30 mm drill, i.e. a **0.075 mm (3 mil)**
-annular ring. PCBWay's standard process specifies **0.15 mm (6 mil)**. With their drill
-position tolerance of ±0.075 mm, the ring can be consumed on one side — "breakout".
+Every via is 0.45 mm pad / 0.15 mm drill, a **0.15 mm (6 mil)** annular ring that meets
+PCBWay's minimum. This was reached by shrinking the drill rather than growing the pad: the
+board is routed to 0.15 mm clearances around 0.45 mm pads, and 0.60 mm pads (pours refilled)
+still give 32 clearance violations — the crystal break-out vias at (18.458, 1.746) and
+(19.060, 1.800) are only 0.605 mm apart. Keeping the pad at 0.45 mm leaves every copper
+clearance untouched, so DRC stays 0 / 0.
 
-This is a *pre-order* flag, not a silent yield killer: PCBWay's free DFM check reports it
-before you pay, and they will either build it with a small surcharge or ask you to revise.
-Options, cheapest first:
-
-1. **Send it as-is and expect the flag.** Ask for it in the order remarks (wording in
-   `Turnkey-PCBWAY.md`). Prototype vias at this size are made every day; a breakout on a
-   stitching via does not disconnect anything.
-2. **Revise to 0.6 / 0.3 mm vias** (0.15 mm ring). This is *not* a one-line change: the
-   board is routed with 0.15 mm clearances sized around 0.45 mm vias, and growing all 58
-   vias produces 32 clearance violations, two of them near-shorts (the crystal vias at
-   (18.458, 1.746) and (19.060, 1.800) are only 0.605 mm apart). It needs those vias moved
-   and re-routed, which is a real layout change and should be re-verified, not rushed.
-
-Recommendation: order the first article as-is (option 1). If it works, spend the layout
-effort on option 2 before any batch.
+The trade is the drill: 0.15 mm in a 1.6 mm board is a **10.7:1** aspect. PCBWay list
+0.15 mm as the minimum drill (holes under 0.2 mm carry a small surcharge) and rate
+thickness:diameter above 10 as "medium difficulty". It is manufacturable and passes their
+annular-ring DFM; it is a cost line, not a defect. The standard-process alternative is to
+grow all vias to 0.6 mm pad / 0.30 mm drill, which requires moving and re-routing the
+crystal and U1 break-out vias — a real layout change to re-verify, not a quick edit.
 
 ### 2.2 Stencil: specify 0.10 mm
 
@@ -154,32 +172,32 @@ plug are modelled from their published dimensions.
 
 | Quantity | Value | |
 |---|---|---|
-| Board | 38.7 × 15.0 mm, 1.6 mm; front neck 12.0 mm wide × 8.7 mm long | |
-| Pad row to board edge | 0.386 mm | |
-| Receptacle mating face to board edge | 0.40 mm (recessed — no overhang, good for assembly) | |
+| Board | 38.5 × 15.0 mm, 1.6 mm; front neck 12.0 mm wide × 8.5 mm long | |
+| Pad front to board edge | 0.206 mm | |
+| Receptacle mating face to board edge | 0.20 mm (recessed — no overhang) | |
 | Receptacle side margin inside the neck | 1.50 mm each side | |
 | Plug shell vs receptacle cavity | 0.045 mm per side, 0.08 mm vertical | ok |
 | Plug shell above the board top | 0.83 mm | ok |
 | Tallest part under the shell (R15/R16, 0402) | 0.28 mm clearance to the shell | ok |
 | Plug shell tip vs receptacle rear | 0.70 mm inside the body | ok |
-| **Board protrusion past the mating face** | **0.40 mm** | **see 4.1** |
+| **Board protrusion past the mating face** | **0.20 mm** | **minimum for this part — see 4.1** |
 
-### 4.1 Open item — the board sticks out 0.40 mm past the connector's mating face
+### 4.1 Board protrusion — reduced to the 0.20 mm minimum
 
-The board's front edge is 0.40 mm forward of the receptacle's metal face. The plug's overmold
-is 12.35 × 6.5 mm and lands on that face, so if an overmold's front face were perfectly flat
-it would hit the neck: 0.40 × 12.0 × 1.22 mm = 5.9 mm³ of interference.
+The receptacle's contact pads are its frontmost feature (the metal face is essentially flush
+with the pad row), and copper needs 0.2 mm to a routed edge. So the board edge can never sit
+behind the mating face by less than 0.2 mm without breaking the copper-to-edge rule — the
+protrusion cannot be zero with this part. It was 0.386 mm and is now **0.20 mm**: the front
+edge is trimmed back to put the front pads at 0.21 mm copper-to-edge (board 38.7 → 38.5 mm).
 
-In practice every real overmold is recessed around the shell (that is what lets phones in
-cases plug in), so the plug stops on the receptacle flange as intended. Consequences and how
-to settle it:
+At 0.20 mm the plug's overmold interference is ~0.2 × 12.0 × 1.22 mm ≈ 3 mm³ in the worst
+case, and every real overmold is recessed around the shell by more than that (that recess is
+what lets phones in cases plug in), so the plug stops on the receptacle flange as intended.
+The shell is 6.65 mm long and the contacts engage over ~5 mm, so even a fully flat overmold
+would only cost 0.2 mm of seating with no effect on the electrical connection.
 
-- Worst case the plug seats 0.40 mm short. The shell is 6.65 mm long and the contacts engage
-  over ~5 mm, so the electrical connection is unaffected.
-- **Settle it on the first article**: plug in the three or four cables you will actually use
-  (one C-to-C, one C-to-A, the chunkiest overmold you own) and look for a gap at the neck.
-- If a cable does bottom out, the fix is a 0.4 mm × 9.4 mm relief notch in the front edge —
-  a routing change, not a re-spin of the circuit.
+**Settle it on the first article**: plug in the cables you will actually use (one C-to-C, one
+C-to-A, the chunkiest overmold you own) and check for a gap at the neck.
 
 ### 4.2 Open item — shell stakes on a 1.6 mm board
 
@@ -201,7 +219,7 @@ if this board will be plugged in daily.
 These cannot be closed without physical boards, and no amount of checking files will close
 them:
 
-1. Receptacle fit in a real USB-C port, and the 0.40 mm protrusion in 4.1.
+1. Receptacle fit in a real USB-C port, and the residual 0.20 mm protrusion in 4.1.
 2. Stake retention on 1.6 mm FR4 (4.2).
 3. Actual reflow result: QFN voiding under the thermal pad, and whether 50 % paste is right
    for your assembler's profile.

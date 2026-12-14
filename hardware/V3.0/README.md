@@ -14,7 +14,7 @@ LDO, crystal, ESD protection, buttons, LEDs and firmware.
 | CC pins | none (USB-A has no CC) | CC1/CC2 each pulled down with 5.1 kΩ (R15, R16) so C-to-C cables supply VBUS |
 | Shield | n/a | 4 shell stakes tied to GND |
 | Connector part | — | SHOU HAN `TYPE-C16PIN`, LCSC **C393939** |
-| Board outline | 38.7 × 15.0 mm, 12.0 mm wide front tongue | same outline and same front tongue |
+| Board outline | 38.7 × 15.0 mm, 12.0 mm wide front tongue | 38.5 × 15.0 mm; same 12.0 mm tongue, 0.18 mm shorter (front edge trimmed to the USB-C mating face) |
 
 Component placement, stackup and the 2-layer routing style are carried over from
 V2.2; only the front of the board around the connector changed.
@@ -57,15 +57,18 @@ Set in `PicoDucky_V3.0.kicad_pro`, matching what the V2.2 layout was drawn to:
 | Minimum track width | 0.15 mm |
 | Minimum clearance | 0.15 mm |
 | Copper to board edge | 0.2 mm |
-| Via | 0.45 mm pad / 0.3 mm drill |
-| Drills | 0.3 mm (vias), 0.6 mm (4 plated shell slots), 0.65 mm NPTH (2 locating pegs), 2.0 mm NPTH (M2 mounting hole) |
+| Via | 0.45 mm pad / 0.15 mm drill |
+| Drills | 0.15 mm (vias), 0.6 mm (4 plated shell slots), 0.65 mm NPTH (2 locating pegs), 2.0 mm NPTH (M2 mounting hole) |
 
-That 0.45 / 0.3 mm via is a 0.075 mm annular ring, which is half of PCBWay's 0.15 mm
-standard. It is a deliberate carry-over from the V2.x layout, which is routed with
-0.15 mm clearances sized around it; growing the vias is not a one-line change (see
-`DFM-REPORT.md` §2.1) and the order remarks ask PCBWay to confirm it.
+V3.0 uses 0.45 mm pad / 0.15 mm drill vias — a 0.15 mm annular ring that meets PCBWay's
+6 mil standard. The pad is unchanged from V2.x (the routing is drawn to 0.15 mm
+clearances around it); only the drill is reduced from 0.30 mm, which leaves every copper
+clearance untouched and the DRC clean. A 0.15 mm drill in a 1.6 mm board is a 10.7:1
+aspect (PCBWay "medium difficulty", small-hole surcharge). The alternative — growing the
+pads to 0.6 mm — needs a full via re-route and is not a one-line change (see
+`DFM-REPORT.md` §2.1).
 
-`U1`'s exposed pad carries four 0.3 mm thermal vias at r = 2.1 mm — inside the pad
+`U1`'s exposed pad carries four 0.15 mm thermal vias at r = 2.1 mm — inside the pad
 copper, under solder mask, and outside the paste aperture — with the pad's paste and
 mask apertures reduced to 2.4 × 2.4 mm (50 % coverage). Vias inside a paste aperture
 wick solder out of the joint, and 1:1 paste on a 3.4 mm thermal pad is enough to hold
@@ -92,13 +95,15 @@ numbers:
 | B5 | CC2 | CC2 → R16 (5.1 kΩ) → GND |
 | A8, B8 | SBU1/SBU2 | not connected (USB 2.0 only) |
 
-The connector sits on the 12.0 mm wide front tongue. Its pad row is 0.96 mm inside
-the board edge, so the front edge of the pads is 0.39 mm from the edge — inside the
-0.2 mm copper-to-edge rule but as close to the edge as the rules allow. The
-receptacle's moulded face is about 0.4 mm behind that pad edge, so the mouth sits at
-the board edge rather than proud of it: a USB-C plug bottoms out on the front edge of
-the tongue about 0.4 mm before it would seat against the connector face. R15/R16 sit
-on the top side under the connector body, which leaves room for 0402 parts.
+The connector sits on the 12.0 mm wide front tongue. The front edge of the pads is
+0.21 mm from the board edge — just inside the 0.2 mm copper-to-edge rule, as close to
+the edge as the rules allow. The receptacle's metal face is essentially flush with its
+contact pads (the pads are its frontmost feature), so the mating face sits about 0.20 mm
+behind the board edge: a USB-C plug bottoms out on the tongue ~0.2 mm before it would
+seat against the connector face, small enough for a normal overmold recess to absorb.
+This is the smallest protrusion possible with this receptacle — 0 mm would need the pads
+themselves at the board edge. R15/R16 sit on the top side under the connector body,
+which leaves room for 0402 parts.
 
 ## Notes on the project files
 
@@ -131,16 +136,16 @@ Re-checked on the files in this folder with KiCad 8.0.9:
   C393939 (same pad order and numbering, pad pitches 0.80 / 0.65 / 0.50 ×7 / 0.65 /
   0.80 mm, pad sizes 1.15 × 0.60 and 1.15 × 0.30 mm, shell slots 1.7 mm front /
   1.4 mm rear × 0.6 mm, shell span 8.64 mm, φ0.65 locating pegs 5.78 mm apart).
-- **Gerbers** — `production/Gerber.zip` was re-plotted from this `.kicad_pcb` after the
-  thermal-via change, so the two agree by construction. The drill file still carries
-  the same 0.3 / 0.6 / 0.65 / 2.0 mm tools and slots; the only hole changes are the
-  five old in-pad thermal vias removed and four new ones added at r = 2.1 mm.
+- **Gerbers** — `production/Gerber.zip` was re-plotted from this `.kicad_pcb`, so the two
+  agree by construction. The drill tools are 0.15 / 0.6 / 0.65 / 2.0 mm: 58 vias on the
+  0.15 mm tool (0.15 mm annular ring), 4 plated shell slots, 2 non-plated locating pegs
+  and the 2.0 mm M2 hole. The drill map is supplied as SVG.
 - **Thermal pad** — read back from the plotted Gerbers: the `U1` paste and mask
   apertures are both `RotRect,2.400000X2.400000X315` (50 % of the 3.4 mm pad), and no
   via lies inside either aperture.
-- **Geometry as ordered** — 58 vias at 0.45 / 0.3 mm; narrowest track 0.15 mm; closest
-  copper to the board edge 0.32 mm (SW1); 44 footprints (43 parts plus the bare M2
-  hole), 175 SMD pads, all on the top side. See `DFM-REPORT.md` for the full table against PCBWay's capability.
+- **Geometry as ordered** — 58 vias at 0.45 / 0.15 mm; narrowest track 0.15 mm; closest
+  copper to the board edge 0.21 mm (USB-C front pads); 44 footprints (43 parts plus the
+  bare M2 hole), 175 SMD pads, all on the top side. See `DFM-REPORT.md` for the full table against PCBWay's capability.
 - **CPL** — all 43 placed parts appear with the board's own coordinates in the gerber
   frame; no part is missing or extra. The M2 mounting hole is a bare non-plated hole
   and is deliberately absent from the BOM and CPL.
@@ -156,14 +161,14 @@ Order from `production/Gerber.zip` plus `production/BOM.csv` and
 `production/PickAndPlace.csv`, following `Turnkey-PCBWAY.md` field by field. Four things
 in `DFM-REPORT.md` are worth reading first:
 
-1. **Via annular ring** (§2.1) — 0.075 mm against PCBWay's 0.15 mm standard. Expect
-   their DFM report to flag it; the order remarks ask them to confirm rather than
-   change the drill.
+1. **Via annular ring** (§2.1) — now 0.15 mm (6 mil), meeting PCBWay's standard, using a
+   0.15 mm drill. That is a 10.7:1 aspect, which PCBWay class as "medium difficulty" with
+   a small-hole surcharge — expect a line-item cost, not a defect flag.
 2. **Stencil** (§2.2) — ask for 0.10 mm foil. The QFN pads are 0.2 mm wide and 0.12 mm
    is only marginal.
-3. **Board protrusion** (§4.1) — the front edge sits 0.40 mm forward of the connector's
-   mating face, so a plug whose overmold is flat will stop 0.40 mm short. Contacts still
-   engage; confirm with your own cables on the first board.
+3. **Board protrusion** (§4.1) — reduced to 0.20 mm, the minimum the front pads allow. A
+   plug whose overmold is flat may still stop ~0.2 mm short; a normal overmold recess
+   clears it. Confirm with your own cables on the first board.
 4. **Shell stakes on 1.6 mm** (§4.2) — the C393939 layout note says "THICKNESS 0.80MM".
    The stakes sit in through-slots and mount fine, but they will not protrude below a
    1.6 mm board. Have the assembler solder them on both sides and consider a drop of

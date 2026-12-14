@@ -19,7 +19,7 @@ Upload exactly three files, all in `production/`:
 | `BOM.csv` | Assembly — parts |
 | `PickAndPlace.csv` | Assembly — positions |
 
-Facts you will be asked for: **2 layers, 38.7 × 15.0 mm, 1.6 mm, 43 placed parts, all on the top
+Facts you will be asked for: **2 layers, 38.5 × 15.0 mm, 1.6 mm, 43 placed parts, all on the top
 side, 17 unique BOM lines, every line has an LCSC part number.**
 
 Two things are worth knowing before you start:
@@ -37,7 +37,7 @@ Two things are worth knowing before you start:
 1. Go to **pcbway.com → PCB Prototype / "Quote Now"** (`pcbway.com/orderonline.aspx`).
 2. Click **Add Gerber file** (or drag `Gerber.zip` onto the drop zone).
 3. Wait for "Gerber file uploaded successfully" — PCBWay parses the outline, layers, drills
-   and minimum features. The page fills in **Dimensions 38.7 × 15 mm** and **Layers 2**
+   and minimum features. The page fills in **Dimensions 38.5 × 15 mm** and **Layers 2**
    by itself. If either is wrong, stop: the zip is wrong, not the form.
 4. Leave **"Quote Now (calculate price)"** for after the table below — some options change
    the price and you want to see it once, with everything set.
@@ -52,9 +52,9 @@ Set these. Anything not listed, leave at PCBWay's default.
 |---|---|---|---|
 | Basics | **Base Material** | FR-4 | Standard, cheapest, adequate |
 | Basics | **Layers** | 2 | Auto-detected; confirm |
-| Basics | **Dimensions** | 38.7 × 15 mm | Auto-detected; confirm. Do not scale |
+| Basics | **Dimensions** | 38.5 × 15 mm | Auto-detected; confirm. Do not scale |
 | Basics | **PCB Qty** | 5 | Minimum. This is your first-article batch |
-| Basics | **Board Thickness** | 1.6 mm | Matches the design and the 0.3 mm drills |
+| Basics | **Board Thickness** | 1.6 mm | Matches the design and the 0.15 mm drills |
 | Basics | **Min Track/Spacing** | 6/6 mil (0.15/0.15 mm) | The board's true minimum; picking smaller costs more for nothing |
 | Basics | **Min Hole Size** | 0.3 mm | All 58 vias are 0.3 mm |
 | Basics | **Gold Fingers** | No | There is no edge connector — the USB-C is a receptacle |
@@ -86,11 +86,12 @@ There is a remarks / notes box on the quote page and again at checkout. Paste th
 (the bracket is the only thing you may need to edit):
 
 ```
-2-layer, 1.6 mm, ENIG, 5 pcs. Design: 38.7 x 15.0 mm, 2 layers, min track/space 0.15 mm,
-min drill 0.30 mm. Please note:
-1) The 58 vias are 0.45 mm pad / 0.30 mm drill (0.075 mm annular ring), below your 6 mil
-   standard. Please confirm this is acceptable for a prototype order or advise the surcharge.
-   Do not reduce the drill size.
+2-layer, 1.6 mm, ENIG, 5 pcs. Design: 38.5 x 15.0 mm, 2 layers, min track/space 0.15 mm,
+min drill 0.15 mm. Please note:
+1) The 58 vias are 0.45 mm pad / 0.15 mm drill — a 0.15 mm (6 mil) annular ring, at your
+   standard. The 0.15 mm drill is under your 0.2 mm no-surcharge threshold and is a 10.7:1
+   aspect in 1.6 mm; please quote your small-hole / medium-difficulty surcharge if any.
+   Do not enlarge or offset the drills.
 2) All vias are tented; none are via-in-pad.
 3) One 2.0 mm hole is a non-plated M2 mounting hole; two 0.65 mm holes are non-plated
    locating pegs for the USB-C receptacle. Do not plate them.
@@ -105,7 +106,7 @@ min drill 0.30 mm. Please note:
 
 PCBWay runs a free DFM check on the uploaded Gerbers. Open it and confirm only these appear:
 
-- **Annular ring below 6 mil** on the vias — expected, see remark 1.
+- A small-hole / high-aspect-ratio surcharge line for the 0.15 mm drills — expected, see remark 1.
 - Anything about the 0.65 mm non-plated holes — expected (locating pegs).
 
 Anything else — a short, a minimum-spacing violation, a missing outline, a drill smaller
@@ -201,10 +202,9 @@ Do not re-centre by hand; that is how a whole panel ends up off by the board's h
    design, not shipping a product.
 3. Pay, then wait for the **"assembly confirmation"** email. PCBWay sends a rendered assembly
    drawing for approval; compare it against section 6 before approving.
-4. If they email about the annular ring (section 3, remark 1), reply: *"Prototype order,
-   please proceed as-is; confirm the drill stays at 0.30 mm."* If they insist on a revision,
-   that is the point to stop and revisit `DFM-REPORT.md` §2.1 rather than accept a drill
-   change.
+4. If they email about the 0.15 mm drills (section 3, remark 1), reply: *"Prototype order;
+   please proceed with the 0.15 mm drills and quote the small-hole surcharge. Do not enlarge
+   the drills — the 0.15 mm annular ring depends on them."*
 
 ---
 
@@ -234,7 +234,7 @@ Do this on all five boards, in this order. Record the results — this is the da
 
 4. **Fit**: plug in a **C-to-C** cable and a **C-to-A** cable. Both must seat with no gap at
    the neck and no rock. Note any cable whose overmold bottoms out on the board edge — that
-   is the 0.40 mm protrusion.
+   is the 0.20 mm protrusion.
 5. **Retention**: 20 insert/remove cycles on the tightest cable. The receptacle must not lift
    or wobble. If it does, the shell stakes need more solder or a drop of epoxy.
 
@@ -266,5 +266,5 @@ something fails, the numbered step tells you which subsystem to look at before y
 | 5.1 Ω instead of 5.1 kΩ on CC | No VBUS on a C-to-C cable | Section 6, step 2 + test step 3 |
 | Accepting a substituted regulator/flash | Dead or unstable board | Section 6, step 3 |
 | Enlarging the QFN paste aperture back to 1:1 | QFN floats, open perimeter joints | Assembly remark 3 |
-| Accepting a 0.25 mm drill to "fix" the ring | Higher aspect ratio, plating risk | Section 7, step 4 |
+| Accepting a larger drill to "save" the surcharge | Annular ring drops back under 6 mil | Section 7, step 4 |
 | Silkscreen over pads | Solderable-looking but unreliable joints | None needed — DRC covers it |
