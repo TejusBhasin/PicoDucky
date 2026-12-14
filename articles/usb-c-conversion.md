@@ -141,10 +141,16 @@ The aperture is now 2.4 × 2.4 mm, 50 % coverage, the usual number for a QFN the
 drill — a 0.075 mm ring, half of the 6 mil minimum. Growing the pads to 0.6 mm is the obvious
 fix and it does not work: the board is routed to 0.15 mm clearances around 0.45 mm pads, and
 0.6 mm pads produce 32 clearance violations, with the crystal break-out vias only 0.605 mm
-apart. So the drill shrank instead: **0.45 mm pad / 0.15 mm drill = 0.15 mm annular ring**,
-with every copper clearance untouched. The cost is a 10.7:1 aspect ratio in a 1.6 mm board,
-which the fab classes as "medium difficulty" with a small-hole surcharge. That is a price
-line, not a defect.
+apart. The first attempt shrank the drill instead — 0.45 / 0.15 mm — which restored the ring
+but put the hole at 10.7:1 in a 1.6 mm board, past the 8:1 standard envelope and into a
+small-hole surcharge.
+
+The version that ships is **0.50 mm pad / 0.20 mm drill**: a 0.15 mm ring, a 0.2 mm hole —
+the fab's smallest standard drill — and exactly 8:1 in 1.6 mm. That is inside the standard
+process, with no surcharge and no advanced option. It cost a layout pass rather than a size
+change: nine vias moved by 0.05–0.30 mm, the USB pair narrowed to 0.15 mm where it squeezes
+past the ESD bridge vias, and one LED trace nudged 0.08 mm to open a corridor for a ground
+stitch via. All of it re-verified at DRC 0 / 0.
 
 One more, unrelated to the connector but worth saying: the QFN's 0.875 × 0.20 mm pads only
 release paste reliably at a **0.10 mm stencil** (area ratio 0.81, against 0.68 for the fab's
@@ -162,8 +168,8 @@ the two drift apart. Everything below was re-run against the committed files:
 | Gerbers + drill re-exported from the board | all 11 files identical to `production/Gerber.zip` except the creation-date line |
 | BOM vs board | 43 assembled refs, no missing or extra (the 44th footprint is the M2 hole) |
 | Pick-and-place vs board | all 43 positions match the footprint origins within 0.01 mm, all values match |
-| Vias | 58 × 0.45 / 0.15 mm, annular ring 0.15 mm |
-| Drills | 0.15 mm ×58, 0.60 mm ×4 plated shell slots, 0.65 mm ×2 NPTH pegs, 2.0 mm ×1 NPTH |
+| Vias | 58 × 0.50 / 0.20 mm, annular ring 0.15 mm, 8:1 in 1.6 mm |
+| Drills | 0.20 mm ×58, 0.60 mm ×4 plated shell slots, 0.65 mm ×2 NPTH pegs, 2.0 mm ×1 NPTH |
 | Connector nets | CC1/CC2 → R15/R16 5.1 kΩ → GND; VBUS on A4B9/B4A9; D+/D− on A6/B6, A7/B7; A1B12, B1A12, SH1–4 → GND |
 | Board | 38.52 × 15.00 mm, 2 layers, 1.6 mm, 12.0 mm front neck |
 | Front pads to board edge | 0.206 mm |

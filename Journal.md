@@ -124,3 +124,30 @@ and the CC pulldowns are hardware. The same `pico_fido.uf2` runs on a V2.2 and a
 Still to prove on a real board: how the receptacle sits in a USB-C port with the 0.20 mm tongue
 protrusion, and whether the shell stakes solder reliably on 1.6 mm FR4 (the C393939 drawing
 assumes a 0.80 mm board).
+
+# 14th December - Standard-process vias, so a turnkey order needs no special options
+
+The V3.0 board ordered, but not cleanly. Every via was 0.45 mm pad / 0.15 mm drill: the ring was
+right (0.15 mm), the hole was not — 0.15 mm in a 1.6 mm board is a 10.7:1 aspect, outside the
+fab's standard 8:1 envelope and into the small-hole / "medium difficulty" price class. That is
+the kind of thing that turns a five-minute quote into an email thread about surcharges.
+
+So the whole design moved to **0.50 mm pad / 0.20 mm drill**: a 0.15 mm ring on the fab's
+smallest standard drill, exactly 8:1 in 1.6 mm. Nothing in the order is an advanced option now.
+
+Growing every pad 0.05 mm per side was not free. The board is routed to 0.15 mm clearances, so
+the larger pads opened 16 clearance violations in the dense areas — the U1 break-outs, the
+crystal break-outs, the USB ESD bridge vias, a couple of ground stitches. The fix was a layout
+pass rather than a size change:
+
+- Nine vias moved, 0.05 mm to 0.30 mm. The tightest pairs (crystal and QFN break-outs) were only
+  0.60 mm apart — less than one new pad.
+- The USB D+/D− pair narrowed from 0.203 mm to 0.15 mm where it runs between the ESD bridge
+  vias. 0.15 mm is the board's normal signal width and it clears them by 0.175 mm.
+- One LED trace (BLUE1) moved 0.08 mm down so a ground stitch via has room between it and XIN.
+  Deleting that via instead split a ground island — DRC reported it as an unconnected pair,
+  which is exactly why the copper is checked rather than assumed.
+
+DRC 0 violations / 0 unconnected, schematic parity 0, ERC 0. Gerbers, drill file, BOM, CPL and
+both PDFs regenerated from the updated board; no component moved, so the BOM and pick-and-place
+are unchanged. Numbers in `hardware/V3.0/DFM-REPORT.md` §1.3 and §2.1.

@@ -39,19 +39,25 @@ Paste aperture is now 2.4 × 2.4 mm = **50 % coverage** (`solder_paste_margin -0
 usual range for a QFN thermal pad. Confirmed in the plotted Gerber: the aperture changed
 from `RotRect,3.400000X3.400000X315` to `RotRect,2.400000X2.400000X315`.
 
-### 1.3 Via annular ring raised to PCBWay's 0.15 mm (fixed)
+### 1.3 Vias moved to PCBWay's standard 0.2 mm drill (fixed)
 
 Every via was 0.45 mm pad / 0.30 mm drill — a **0.075 mm** annular ring, half of PCBWay's
-6 mil minimum. Growing the pads to 0.60 mm is *not* a one-line change: the board is routed
-to 0.15 mm clearances around the 0.45 mm pads, and 0.60 mm pads (with the pours refilled)
-still produce **32 clearance violations** — the crystal break-out vias at
-(18.458, 1.746) and (19.060, 1.800) are only 0.605 mm apart and cannot grow at all.
+6 mil minimum. The first fix kept the 0.45 mm pad and shrank the drill to 0.15 mm: that
+restored the ring, but it put the hole at **10.7:1** in a 1.6 mm board, past the 8:1 standard
+envelope, into the small-hole surcharge and "medium difficulty" pricing. It ordered; it did
+not order at standard process.
 
-**The fix.** The drill is reduced to 0.15 mm and the pad kept at 0.45 mm, so the annular
-ring is now **0.15 mm** and every copper clearance is unchanged. DRC is 0 / 0. The drill is
-10.7:1 in a 1.6 mm board, which PCBWay class as "medium difficulty" (min drill 0.15 mm,
-small-hole surcharge); it is a cost line, not a DFM defect. If a standard-process (0.2–0.3 mm
-drill) board is preferred, the 0.6 mm pad re-route in §2.1 is the alternative.
+**The fix.** All 58 vias are now **0.50 mm pad / 0.20 mm drill** — a **0.15 mm** annular ring
+and **8:1** in 1.6 mm, which is exactly PCBWay's standard envelope: 0.2 mm is their smallest
+no-surcharge drill, and 1.6 mm is the thickest board they quote it on. No advanced-process
+option is left in the order.
+
+This needed a layout pass, not a size change: growing the pads 0.05 mm per side produced
+**16 clearance violations** in the dense break-out areas. Nine vias moved (0.05–0.30 mm,
+none by more than half a pad), the USB D+/D− pair was narrowed from 0.203 mm to 0.15 mm
+where it runs between the ESD bridge vias, and the BLUE1 trace under a GND stitch via was
+shifted 0.08 mm to open a 0.99 mm corridor for it. DRC is 0 violations / 0 unconnected and
+schematic parity is clean. Per-via detail in §2.1.
 
 ### 1.4 Front-edge protrusion halved (fixed)
 
@@ -72,32 +78,38 @@ part. GND pour and DRC re-verified clean.
 | Layers | 1–14 | 2 | ok |
 | Size | 3×3 … 600×1200 mm | 38.5 × 15.0 mm | ok |
 | Thickness | 0.2–3.2 mm | 1.6 mm | ok |
-| Min trace | 0.10 mm | 0.15 mm (1 587 segments at this width) | ok |
+| Min trace | 0.10 mm | 0.15 mm (1 595 segments at this width) | ok |
 | Min spacing | 0.10 mm | 0.15 mm (DRC clean at 0.15) | ok |
-| Min drill | 0.15 mm | 0.15 mm (58 vias), 0.60 / 0.65 / 2.0 mm | ok (small-hole surcharge) |
-| Drill vs thickness | ≤8:1 standard, 10:1 medium | 0.15 mm at 1.6 mm = 10.7:1 | see 2.1 |
+| Min drill | 0.2 mm (no surcharge) | 0.20 mm (58 vias), 0.60 / 0.65 / 2.0 mm | ok |
+| Drill vs thickness | ≤8:1 standard | 0.20 mm at 1.6 mm = 8:1 | ok — at the limit, see 2.1 |
 | Copper to edge | 0.20 mm | 0.21 mm (USB-C front pads) | ok |
-| **Via annular ring** | **0.15 mm** | **0.15 mm** (0.45 pad / 0.15 drill) | ok |
+| **Via annular ring** | **0.15 mm** | **0.15 mm** (0.50 pad / 0.20 drill) | ok |
 | Min silkscreen width | 0.15 mm | 0.15 mm | ok |
 | Surface finish | HASL / ENIG / OSP / … | ENIG (specified in the order) | ok |
 | Assembly | single- or double-sided SMT | 43 parts, 175 SMD pads, **all on top** | ok |
 | Stencil area ratio | ≥ 0.66 at the chosen foil | 0.678 at 0.12 mm, **0.814 at 0.10 mm** | see 2.2 |
 
-### 2.1 Via annular ring — resolved at 0.15 mm
+### 2.1 Vias — standard drill, standard ring, at the aspect-ratio limit
 
-Every via is 0.45 mm pad / 0.15 mm drill, a **0.15 mm (6 mil)** annular ring that meets
-PCBWay's minimum. This was reached by shrinking the drill rather than growing the pad: the
-board is routed to 0.15 mm clearances around 0.45 mm pads, and 0.60 mm pads (pours refilled)
-still give 32 clearance violations — the crystal break-out vias at (18.458, 1.746) and
-(19.060, 1.800) are only 0.605 mm apart. Keeping the pad at 0.45 mm leaves every copper
-clearance untouched, so DRC stays 0 / 0.
+Every via is 0.50 mm pad / 0.20 mm drill: a **0.15 mm (6 mil)** annular ring on a **0.20 mm**
+hole, which is PCBWay's smallest standard drill. In a 1.6 mm board that is **8:1** — their
+standard limit, and the thickest board they quote a 0.2 mm hole on. No small-hole surcharge,
+no advanced-process flag.
 
-The trade is the drill: 0.15 mm in a 1.6 mm board is a **10.7:1** aspect. PCBWay list
-0.15 mm as the minimum drill (holes under 0.2 mm carry a small surcharge) and rate
-thickness:diameter above 10 as "medium difficulty". It is manufacturable and passes their
-annular-ring DFM; it is a cost line, not a defect. The standard-process alternative is to
-grow all vias to 0.6 mm pad / 0.30 mm drill, which requires moving and re-routing the
-crystal and U1 break-out vias — a real layout change to re-verify, not a quick edit.
+The pad cannot simply be pushed to 0.6 mm: the board is routed to 0.15 mm clearances, and
+0.6 mm pads (pours refilled) give 32 violations — the crystal break-out vias at
+(18.458, 1.746) and (19.060, 1.800) were 0.605 mm apart, which is less than a 0.6 mm pad.
+0.50 mm was the size that fits with a fixable violation list, so the layout moved instead:
+
+| What changed | Why |
+|---|---|
+| 9 vias moved 0.05–0.30 mm | Each sat 0.001–0.05 mm short of 0.15 mm clearance against a neighbouring pad or trace at the larger pad |
+| USB D+/D− narrowed 0.203 → 0.15 mm | The pair runs 0.50 mm from the opposite net's ESD bridge vias; 0.15 mm is the board's standard signal width and clears them by 0.175 mm |
+| BLUE1 shifted 0.08 mm down | The GND stitch via at (24.071, −5.579) sits in a corridor between XIN and BLUE1 that was 0.913 mm wide — 0.04 mm too narrow for a 0.2 mm hole. The trace move opens it to 0.99 mm |
+
+Verified: DRC 0 violations / 0 unconnected, schematic parity 0, and the drill file carries
+58 hits on the 0.200 mm tool. The moved vias are all break-out or stitching vias; no
+component moved, so the BOM and the pick-and-place file are unchanged.
 
 ### 2.2 Stencil: specify 0.10 mm
 
@@ -224,6 +236,7 @@ them:
 2. Stake retention on 1.6 mm FR4 (4.2).
 3. Actual reflow result: QFN voiding under the thermal pad, and whether 50 % paste is right
    for your assembler's profile.
-4. The annular ring flag in 2.1 — PCBWay's DFM report is the authoritative answer.
+4. The 8:1 aspect ratio in 2.1 — it is exactly at PCBWay's standard limit, so their DFM
+   report is the authoritative answer.
 
 Everything else in this document was measured from the files being ordered.

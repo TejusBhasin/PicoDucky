@@ -61,18 +61,17 @@ Set in `PicoDucky_V3.0.kicad_pro`, matching what the V2.2 layout was drawn to:
 | Minimum track width | 0.15 mm |
 | Minimum clearance | 0.15 mm |
 | Copper to board edge | 0.2 mm |
-| Via | 0.45 mm pad / 0.15 mm drill |
-| Drills | 0.15 mm (vias), 0.6 mm (4 plated shell slots), 0.65 mm NPTH (2 locating pegs), 2.0 mm NPTH (M2 mounting hole) |
+| Via | 0.50 mm pad / 0.20 mm drill |
+| Drills | 0.20 mm (vias), 0.6 mm (4 plated shell slots), 0.65 mm NPTH (2 locating pegs), 2.0 mm NPTH (M2 mounting hole) |
 
-V3.0 uses 0.45 mm pad / 0.15 mm drill vias — a 0.15 mm annular ring that meets PCBWay's
-6 mil standard. The pad is unchanged from V2.x (the routing is drawn to 0.15 mm
-clearances around it); only the drill is reduced from 0.30 mm, which leaves every copper
-clearance untouched and the DRC clean. A 0.15 mm drill in a 1.6 mm board is a 10.7:1
-aspect (PCBWay "medium difficulty", small-hole surcharge). The alternative — growing the
-pads to 0.6 mm — needs a full via re-route and is not a one-line change (see
-`DFM-REPORT.md` §2.1).
+V3.0 uses 0.50 mm pad / 0.20 mm drill vias — a 0.15 mm annular ring on PCBWay's smallest
+standard drill, exactly 8:1 in a 1.6 mm board. That is inside their standard process: no
+small-hole surcharge, no advanced option. Reaching it took a layout pass rather than a size
+change — nine break-out and stitching vias moved by 0.05–0.30 mm, the USB pair narrowed to
+0.15 mm beside the ESD bridge vias, and one LED trace shifted 0.08 mm to open a corridor for
+a GND stitch via (see `DFM-REPORT.md` §2.1). DRC and schematic parity are both clean.
 
-`U1`'s exposed pad carries four 0.15 mm thermal vias at r = 2.1 mm — inside the pad
+`U1`'s exposed pad carries four 0.2 mm thermal vias at r = 2.1 mm — inside the pad
 copper, under solder mask, and outside the paste aperture — with the pad's paste and
 mask apertures reduced to 2.4 × 2.4 mm (50 % coverage). Vias inside a paste aperture
 wick solder out of the joint, and 1:1 paste on a 3.4 mm thermal pad is enough to hold
@@ -141,13 +140,13 @@ Re-checked on the files in this folder with KiCad 8.0.9:
   0.80 mm, pad sizes 1.15 × 0.60 and 1.15 × 0.30 mm, shell slots 1.7 mm front /
   1.4 mm rear × 0.6 mm, shell span 8.64 mm, φ0.65 locating pegs 5.78 mm apart).
 - **Gerbers** — `production/Gerber.zip` was re-plotted from this `.kicad_pcb`, so the two
-  agree by construction. The drill tools are 0.15 / 0.6 / 0.65 / 2.0 mm: 58 vias on the
-  0.15 mm tool (0.15 mm annular ring), 4 plated shell slots, 2 non-plated locating pegs
+  agree by construction. The drill tools are 0.20 / 0.6 / 0.65 / 2.0 mm: 58 vias on the
+  0.20 mm tool (0.15 mm annular ring), 4 plated shell slots, 2 non-plated locating pegs
   and the 2.0 mm M2 hole. The drill map is supplied as SVG.
 - **Thermal pad** — read back from the plotted Gerbers: the `U1` paste and mask
   apertures are both `RotRect,2.400000X2.400000X315` (50 % of the 3.4 mm pad), and no
   via lies inside either aperture.
-- **Geometry as ordered** — 58 vias at 0.45 / 0.15 mm; narrowest track 0.15 mm; closest
+- **Geometry as ordered** — 58 vias at 0.50 / 0.20 mm; narrowest track 0.15 mm; closest
   copper to the board edge 0.21 mm (USB-C front pads); 44 footprints (43 parts plus the
   bare M2 hole), 175 SMD pads, all on the top side. See `DFM-REPORT.md` for the full table against PCBWay's capability.
 - **CPL** — all 43 placed parts appear with the board's own coordinates in the gerber
@@ -165,9 +164,9 @@ Order from `production/Gerber.zip` plus `production/BOM.csv` and
 `production/PickAndPlace.csv`, following `Turnkey-PCBWAY.md` field by field. Four things
 in `DFM-REPORT.md` are worth reading first:
 
-1. **Via annular ring** (§2.1) — now 0.15 mm (6 mil), meeting PCBWay's standard, using a
-   0.15 mm drill. That is a 10.7:1 aspect, which PCBWay class as "medium difficulty" with
-   a small-hole surcharge — expect a line-item cost, not a defect flag.
+1. **Vias** (§2.1) — 0.50 mm pad / 0.20 mm drill: a 0.15 mm (6 mil) ring on PCBWay's
+   smallest standard drill, exactly 8:1 in 1.6 mm. Nothing in the order is a paid advanced
+   option; the one thing that matters is keeping the board at 1.6 mm.
 2. **Stencil** (§2.2) — ask for 0.10 mm foil. The QFN pads are 0.2 mm wide and 0.12 mm
    is only marginal.
 3. **Board protrusion** (§4.1) — reduced to 0.20 mm, the minimum the front pads allow. A

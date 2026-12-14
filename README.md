@@ -59,7 +59,7 @@ V3.0 front and back. Every part is on the front side; the back carries the groun
 All three images are rendered from the design in `/hardware/V3.0/KiCad`. The project carries no
 3D models, so the component bodies in the renders are library stand-ins and the USB-C shell is an
 approximation of the `TYPE-C16PIN`. They were rendered before the last front-edge trim (0.18 mm)
-and the 0.15 mm via drills — neither is visible at render scale; the exact geometry is in the
+and the via resize — neither is visible at render scale; the exact geometry is in the
 gerbers and `hardware/V3.0/KiCad/PicoDucky_V3.0-PCB.pdf`.
 
 ### BOM/Reproduction

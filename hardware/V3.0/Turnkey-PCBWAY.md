@@ -54,9 +54,9 @@ Set these. Anything not listed, leave at PCBWay's default.
 | Basics | **Layers** | 2 | Auto-detected; confirm |
 | Basics | **Dimensions** | 38.5 × 15 mm | Auto-detected; confirm. Do not scale |
 | Basics | **PCB Qty** | 5 | Minimum. This is your first-article batch |
-| Basics | **Board Thickness** | 1.6 mm | Matches the design and the 0.15 mm drills |
+| Basics | **Board Thickness** | 1.6 mm | Matches the design. The 0.2 mm vias are exactly 8:1 in 1.6 mm — do not thicken the board |
 | Basics | **Min Track/Spacing** | 6/6 mil (0.15/0.15 mm) | The board's true minimum; picking smaller costs more for nothing |
-| Basics | **Min Hole Size** | 0.15 mm | All 58 vias are 0.15 mm — PCBWay's minimum, so it will carry the small-hole surcharge |
+| Basics | **Min Hole Size** | **0.2 mm** | All 58 vias are 0.2 mm — PCBWay's smallest standard drill, so there is no small-hole surcharge |
 | Basics | **Gold Fingers** | No | There is no edge connector — the USB-C is a receptacle |
 | Basics | **Surface Finish** | **ENIG (Immersion gold)** | The receptacle's 12 pads and the buttons see wear; HASL works but oxidises and is not flat enough for the 0.5 mm-pitch pad row |
 | Basics | **Copper Weight** | 1 oz | Design assumption for the current and thermal numbers |
@@ -69,7 +69,7 @@ Set these. Anything not listed, leave at PCBWay's default.
 | Advanced | **Castellated Holes** | No | |
 | Advanced | **Impedance Control** | **No** | RP2350's USB is Full Speed (12 Mbit/s). 90 Ω differential is not applicable. Ticking this adds cost and a question you do not need |
 | Advanced | **Via in Pad** | **No** | The thermal vias were moved out of the paste aperture on purpose — see `DFM-REPORT.md` §1.1. This is the box that saves the money and the wicking |
-| Advanced | **Via Process** | **Tenting vias** | Every via is 0.15 mm and fully tented — no solder can get in, and the U1 thermal vias stay under mask |
+| Advanced | **Via Process** | **Tenting vias** | Every via is 0.2 mm and fully tented — no solder can get in, and the U1 thermal vias stay under mask |
 | Advanced | **Remove Product No.** | Yes (recommended) | Otherwise an order number is etched into the silkscreen. If you want the order code for traceability, set No |
 | Advanced | **Paper between PCBs** | No | |
 | Advanced | **Electrical Test** | 100 % (default, free) | Fly-probe test on every board. Do not turn this off |
@@ -87,11 +87,10 @@ There is a remarks / notes box on the quote page and again at checkout. Paste th
 
 ```
 2-layer, 1.6 mm, ENIG, 5 pcs. Design: 38.5 x 15.0 mm, 2 layers, min track/space 0.15 mm,
-min drill 0.15 mm. Please note:
-1) The 58 vias are 0.45 mm pad / 0.15 mm drill — a 0.15 mm (6 mil) annular ring, at your
-   standard. The 0.15 mm drill is under your 0.2 mm no-surcharge threshold and is a 10.7:1
-   aspect in 1.6 mm; please quote your small-hole / medium-difficulty surcharge if any.
-   Do not enlarge or offset the drills.
+min drill 0.20 mm. Please note:
+1) The 58 vias are 0.50 mm pad / 0.20 mm drill — a 0.15 mm (6 mil) annular ring, at your
+   standard, and exactly 8:1 in a 1.6 mm board. Please do not enlarge the drills or thin
+   the board.
 2) All vias are tented; none are via-in-pad.
 3) One 2.0 mm hole is a non-plated M2 mounting hole; two 0.65 mm holes are non-plated
    locating pegs for the USB-C receptacle. Do not plate them.
@@ -106,11 +105,13 @@ min drill 0.15 mm. Please note:
 
 PCBWay runs a free DFM check on the uploaded Gerbers. Open it and confirm only these appear:
 
-- A small-hole / high-aspect-ratio surcharge line for the 0.15 mm drills — expected, see remark 1.
+- Nothing on the drill side. 0.2 mm is their smallest standard hole and 8:1 is their standard
+  aspect limit, so no small-hole or high-aspect-ratio surcharge should appear at all. If one
+  does, the zip is not this design.
 - Anything about the 0.65 mm non-plated holes — expected (locating pegs).
 
 Anything else — a short, a minimum-spacing violation, a missing outline, a drill smaller
-than 0.15 mm — means the uploaded zip is not the one in this repository. Stop and re-upload
+than 0.2 mm — means the uploaded zip is not the one in this repository. Stop and re-upload
 rather than "fixing" it in their web editor.
 
 ---
@@ -202,9 +203,10 @@ Do not re-centre by hand; that is how a whole panel ends up off by the board's h
    design, not shipping a product.
 3. Pay, then wait for the **"assembly confirmation"** email. PCBWay sends a rendered assembly
    drawing for approval; compare it against section 6 before approving.
-4. If they email about the 0.15 mm drills (section 3, remark 1), reply: *"Prototype order;
-   please proceed with the 0.15 mm drills and quote the small-hole surcharge. Do not enlarge
-   the drills — the 0.15 mm annular ring depends on them."*
+4. If they email about the 0.2 mm drills or ask to thicken the board (section 3, remark 1),
+   reply: *"Please keep the 0.2 mm drills and the 1.6 mm thickness as drawn — the vias are
+   exactly 8:1 and the annular ring depends on that. If you see a small-hole or aspect-ratio
+   surcharge, quote it and proceed."*
 
 ---
 
@@ -266,5 +268,5 @@ something fails, the numbered step tells you which subsystem to look at before y
 | 5.1 Ω instead of 5.1 kΩ on CC | No VBUS on a C-to-C cable | Section 6, step 2 + test step 3 |
 | Accepting a substituted regulator/flash | Dead or unstable board | Section 6, step 3 |
 | Enlarging the QFN paste aperture back to 1:1 | QFN floats, open perimeter joints | Assembly remark 3 |
-| Accepting a larger drill to "save" the surcharge | Annular ring drops back under 6 mil | Section 7, step 4 |
+| Accepting a thicker board "for stiffness" | 0.2 mm vias go from 8:1 to 10:1, outside the standard envelope | Section 2, Board Thickness + Section 7, step 4 |
 | Silkscreen over pads | Solderable-looking but unreliable joints | None needed — DRC covers it |
