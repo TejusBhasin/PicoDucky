@@ -30,8 +30,9 @@ KiCad/          the board as a KiCad 8 project — this is the authoritative des
   PicoDucky_V3.0-PCB.pdf       top copper / silk / mask / outline
   DRC.rpt, ERC.rpt             KiCad 8 check reports (both clean)
 production/
-  Gerber.zip                   fabrication set: 2 copper, 2 mask, 2 silk, outline,
-                               Excellon drill, drill map, Gerber job file
+  Gerber.zip                   fabrication + stencil set: 2 copper, 2 mask, 2 silk,
+                               top paste, outline, Excellon drill, drill map,
+                               Gerber job file
   BOM.csv                      assembly BOM with LCSC part numbers
   PickAndPlace.csv             assembly positions (mm, Y up, same frame as gerbers)
 EasyEDA/
@@ -76,9 +77,13 @@ numbers:
 | B5 | CC2 | CC2 → R16 (5.1 kΩ) → GND |
 | A8, B8 | SBU1/SBU2 | not connected (USB 2.0 only) |
 
-The connector sits on the 12.0 mm wide front tongue with its pad row 0.39 mm inside
-the board edge, so the receptacle mouth is flush with the edge. R15/R16 are on the
-top side behind the pad row, clear of the connector body.
+The connector sits on the 12.0 mm wide front tongue. Its pad row is 0.96 mm inside
+the board edge, so the front edge of the pads is 0.39 mm from the edge — inside the
+0.2 mm copper-to-edge rule but as close to the edge as the rules allow. The
+receptacle's moulded face is about 0.4 mm behind that pad edge, so the mouth sits at
+the board edge rather than proud of it: a USB-C plug bottoms out on the front edge of
+the tongue about 0.4 mm before it would seat against the connector face. R15/R16 sit
+on the top side under the connector body, which leaves room for 0402 parts.
 
 ## Notes on the project files
 
@@ -93,27 +98,49 @@ top side behind the pad row, clear of the connector body.
 
 ## Verification
 
-Checked on the files in this folder with KiCad 8.0.9:
+Re-checked on the files in this folder with KiCad 8.0.9:
 
-- **DRC** — `KiCad/DRC.rpt`: 0 violations, 0 unconnected pads.
-- **ERC** — `KiCad/ERC.rpt`: 0 errors, 0 warnings.
+- **DRC** — `KiCad/DRC.rpt`: 0 violations, 0 unconnected pads. Re-run from the
+  shipped `.kicad_pcb`, not carried over.
+- **ERC** — `KiCad/ERC.rpt`: 0 errors, 0 warnings. The schematic is fully annotated
+  (the two switches are `SW1` and `SW2`; they were previously referenced `BOOT` and
+  `BUTTON`, which KiCad reports as annotation errors and which no assembly house can
+  use as designators).
+- **Schematic ↔ board parity** — the schematic netlist and the board's pad nets were
+  compared node by node: 179 nodes each, identical net names, no node on one side
+  only.
 - **Connector nets** — read back from the board: A1B12/B1A12/SH1–SH4 → GND,
   A4B9/B4A9 → VBUS, A6/B6 → USB+D+, A7/B7 → USB_D-, A5 → CC1, B5 → CC2, A8/B8
   unconnected; R15 bridges CC1–GND, R16 bridges CC2–GND.
-- **Gerbers and BOM/CPL** are exported from the same `.kicad_pcb` as the DRC report
-  above, so the fabrication and assembly files match the checked board.
+- **Land pattern** — the X1 footprint matches the footprint LCSC/EasyEDA publish for
+  C393939 (same pad order and numbering, pad pitches 0.80 / 0.65 / 0.50 ×7 / 0.65 /
+  0.80 mm, pad sizes 1.15 × 0.60 and 1.15 × 0.30 mm, shell slots 1.7 mm front /
+  1.4 mm rear × 0.6 mm, shell span 8.64 mm, φ0.65 locating pegs 5.78 mm apart).
+- **Gerbers** — the layers in `production/Gerber.zip` re-plot from this `.kicad_pcb`
+  with identical geometry (only the file-header attribute format and the timestamp
+  differ), and the drill file carries the same 0.3/0.6/0.65/2.0 mm tools and slots.
+- **CPL** — all 43 placed parts appear with the board's own coordinates in the gerber
+  frame; no part is missing or extra. The M2 mounting hole is a bare non-plated hole
+  and is deliberately absent from the BOM and CPL.
+- **BOM** — 17 lines, all with an LCSC part number, covering the same 43 parts.
 
-Not checked here: the connector land pattern against the C393939 drawing (see
-"Before you order"), and the physical fit of the receptacle in a USB-C port.
+Not checked here: the physical fit of the receptacle in a USB-C port, and whether the
+shell stakes suit a 1.6 mm board (the C393939 layout note says 0.80 mm — see
+"Before you order").
 
 ## Before you order
 
-1. Compare the X1 land pattern with the C393939 drawing once: pad row (0.80 / 0.65 /
-   0.50 ×7 / 0.65 / 0.80 mm, outer centres 6.40 mm apart), the four shell slots and
-   the two locating pegs.
-2. Confirm the receptacle mouth position against your cable/port: the pad row is
-   0.39 mm inside the board edge, the moulded body starts about 1.1 mm inside it.
-3. Order from `production/Gerber.zip` plus `production/BOM.csv` and
+1. The X1 land pattern already matches the footprint LCSC publishes for C393939 (see
+   "Verification"); the remaining check is physical — build one board and plug it in.
+2. Confirm the mouth position against your cable/port: the pad row is 0.96 mm inside
+   the board edge (pad edge 0.39 mm), the metal face of the receptacle sits about
+   0.4 mm behind the board edge and the plastic body starts about 1.0 mm inside it.
+3. The C393939 layout drawing is annotated "THICKNESS 0.80MM", while this board is
+   1.6 mm. The shell stakes sit in plated through-slots and the two φ0.65 locating
+   pegs are through-holes, so the part mounts normally, but on a board twice the
+   thickness the stakes may not protrude underneath. Ask the assembler to confirm the
+   stakes are wetted on a 1.6 mm board before committing to a batch.
+4. Order from `production/Gerber.zip` plus `production/BOM.csv` and
    `production/PickAndPlace.csv`; see `Turnkey-PCBWAY.md`.
 
 ## The EasyEDA draft

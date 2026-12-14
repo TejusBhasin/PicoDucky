@@ -1874,7 +1874,7 @@
 		(layer "F.Cu")
 		(uuid "58c09ae1-67b2-4de4-92c3-633321b63720")
 		(at 31.4956 -5.6)
-		(property "Reference" "BUTTON"
+		(property "Reference" "SW2"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(uuid "6ad43474-bafa-44d6-98dc-cfdb3eebcc51")
@@ -3662,7 +3662,7 @@
 		(layer "F.Cu")
 		(uuid "aff620f1-98f9-44aa-ab58-83737d69a721")
 		(at 31.5956 5.4)
-		(property "Reference" "BOOT"
+		(property "Reference" "SW1"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(uuid "8bff6ada-7ce1-47c6-b440-29b2cba5ee47")

@@ -34,14 +34,14 @@ screw and two 0.65 mm non-plated locating pegs for the USB-C receptacle.
 
 ## Assembly
 
-- Single-sided: every one of the 44 placements is on the top side.
-- 18 BOM lines: 17 parts with LCSC part numbers, plus `SCREW1` (the M2 hole, no
-  part). Turnkey sourcing from LCSC is the simplest route. Several of the numbers are
-  Extended parts at LCSC (U1, U5, U7, U8, D1, L1, the LEDs, R2/R3), which can carry a
-  one-off part/feeder fee — confirm it in the quote.
-- `SCREW1` is the M2 mounting hole, not a part — it has no LCSC number and needs no
-  placement. It is included in the position file because KiCad treats the hole as a
-  footprint.
+- Single-sided: all 43 placements are on the top side.
+- 17 BOM lines, every one with an LCSC part number. Turnkey sourcing from LCSC is the
+  simplest route. Several of the numbers are Extended parts at LCSC (U1, U5, U7, U8,
+  D1, L1, the LEDs, R2/R3), which can carry a one-off part/feeder fee — confirm it in
+  the quote.
+- The M2 mounting hole is a bare 2.0 mm non-plated hole in the board, not a part. It
+  is deliberately not in the BOM or the position file, so neither uploader will ask
+  you to supply or place it. If you also want the screw, buy it separately.
 - Coordinate frame: `PickAndPlace.csv` is in millimetres, Y up, in the same frame as
   the gerbers (board centre is not the origin — the origin is the same one the
   gerbers are plotted in). If their uploader wants Y down, invert the sign of the Y
@@ -60,7 +60,7 @@ screw and two 0.65 mm non-plated locating pegs for the USB-C receptacle.
 | R15, R16 | 5.1 kΩ 0402 | C25905 | **5.1 kΩ, not 5.1 Ω.** These are the CC pulldowns; without them a C-to-C cable supplies no VBUS. |
 | U1 | RP2350A | C42411118 | QFN-60, exposed pad soldered to GND; the board has 5 thermal vias in the pad. |
 | U8 | W25Q16JVUXIQ | C2843335 | QSPI flash, USON-8. |
-| BOOT, BUTTON | `TS-1088-AR02016` | C720477 | Two switches: BOOT (hold at power-up for the UF2 bootloader) and the user button. |
+| SW1, SW2 | `TS-1088-AR02016` | C720477 | Two switches: SW1 (BOOT — hold at power-up for the UF2 bootloader) and SW2 (the user button). |
 | D1 | USBLC6-2SC6 | C2687116 | ESD protection on D+/D−. |
 
 The full list is in `production/BOM.csv`.
@@ -69,11 +69,13 @@ The full list is in `production/BOM.csv`.
 
 1. Open the gerber preview and confirm the outline has no USB-A tongue at the front —
    the front is a plain 12.0 mm wide edge with the USB-C pads 0.39 mm behind it.
-2. Check the X1 land pattern against the C393939 drawing once (pad pitches 0.80 /
-   0.65 / 0.50 ×7 / 0.65 / 0.80 mm, shell slots 2.1 × 1.0 mm front and 1.8 × 1.0 mm
-   rear).
+2. The X1 land pattern has been checked against the footprint LCSC publishes for
+   C393939 and matches it (pad pitches 0.80 / 0.65 / 0.50 ×7 / 0.65 / 0.80 mm, pad
+   sizes 1.15 × 0.60 and 1.15 × 0.30 mm, shell slots 1.7 mm front / 1.4 mm rear,
+   shell span 8.64 mm, φ0.65 pegs 5.78 mm apart). Nothing to re-check there; the
+   connector's mechanical fit still needs a physical board.
 3. Check the assembly preview rotations for X1, U1, D1, LED1 and LED2 as above.
-4. Order the minimum quantity first. The connector footprint and the receptacle's
-   mouth position relative to the board edge have not been proven on a physical
-   board yet, so build one board and test it in a USB-C port (both a C-to-C cable and
-   a C-to-A cable) before ordering a larger batch.
+4. Order the minimum quantity first. The connector's mechanical fit and the
+   receptacle's mouth position relative to the board edge have not been proven on a
+   physical board yet, so build one board and test it in a USB-C port (both a C-to-C
+   cable and a C-to-A cable) before ordering a larger batch.
