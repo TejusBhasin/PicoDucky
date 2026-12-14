@@ -39,9 +39,9 @@ ordering — is written up in [`articles/usb-c-conversion.md`](articles/usb-c-co
 
 ### Pinout
 
-![](attachments/pinout.png)
+![](attachments/V3.0-pinout.png)
 
-Pin functions are the same on V3.0 — only the USB connector changed (edge fingers → USB-C receptacle). The exact RP2350 pin numbers and GPIOs are tabulated in [`firmware/README.md`](firmware/README.md#board-pin-map).
+Drawn from the V3.0 board: USB-C receptacle on the left, RP2350 in the middle, buttons and LEDs on the right. Pin functions are unchanged from V2.2 — only the USB connector differs. The exact RP2350 pin numbers and GPIOs are tabulated in [`firmware/README.md`](firmware/README.md#board-pin-map).
 
 ### Schematic
 
@@ -56,7 +56,11 @@ V3.0 front and back. Every part is on the front side; the back carries the groun
 	<img src="attachments/V3.0-pcb-bottom.png" width="49%" alt="PicoDucky V3.0 back — ground pour and board marking">
 </p>
 
-All three images are rendered from the design in `/hardware/V3.0/KiCad`. Copper, silkscreen, pads and board outline are exact; the project carries no 3D models, so the component bodies in the renders are KiCad library stand-ins and the USB-C shell is an approximation of the `TYPE-C16PIN`.
+All three images are rendered from the design in `/hardware/V3.0/KiCad`. The project carries no
+3D models, so the component bodies in the renders are library stand-ins and the USB-C shell is an
+approximation of the `TYPE-C16PIN`. They were rendered before the last front-edge trim (0.18 mm)
+and the 0.15 mm via drills — neither is visible at render scale; the exact geometry is in the
+gerbers and `hardware/V3.0/KiCad/PicoDucky_V3.0-PCB.pdf`.
 
 ### BOM/Reproduction
 
