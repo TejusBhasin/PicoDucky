@@ -32,6 +32,9 @@ You can head over to [webauthn.io](https://webauthn.io/) to test out your key.
 
 Additional documentation can be found on [picoducky.rudymakes.com/docs](https://picoducky.rudymakes.com/docs)
 
+How the USB-C conversion was done — what it took, what it broke, and what was measured before
+ordering — is written up in [`articles/usb-c-conversion.md`](articles/usb-c-conversion.md).
+
 ## Hardware
 
 ### Pinout

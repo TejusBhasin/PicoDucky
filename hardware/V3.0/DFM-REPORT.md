@@ -174,7 +174,7 @@ plug are modelled from their published dimensions.
 |---|---|---|
 | Board | 38.5 × 15.0 mm, 1.6 mm; front neck 12.0 mm wide × 8.5 mm long | |
 | Pad front to board edge | 0.206 mm | |
-| Receptacle mating face to board edge | 0.20 mm (recessed — no overhang) | |
+| Receptacle mating face to board edge | 0.20 mm (board edge forward of the face — see 4.1) | |
 | Receptacle side margin inside the neck | 1.50 mm each side | |
 | Plug shell vs receptacle cavity | 0.045 mm per side, 0.08 mm vertical | ok |
 | Plug shell above the board top | 0.83 mm | ok |
@@ -185,10 +185,11 @@ plug are modelled from their published dimensions.
 ### 4.1 Board protrusion — reduced to the 0.20 mm minimum
 
 The receptacle's contact pads are its frontmost feature (the metal face is essentially flush
-with the pad row), and copper needs 0.2 mm to a routed edge. So the board edge can never sit
-behind the mating face by less than 0.2 mm without breaking the copper-to-edge rule — the
-protrusion cannot be zero with this part. It was 0.386 mm and is now **0.20 mm**: the front
-edge is trimmed back to put the front pads at 0.21 mm copper-to-edge (board 38.7 → 38.5 mm).
+with the pad row), and copper needs 0.2 mm to a routed edge. So the board edge can never be
+pulled back closer than 0.2 mm past the pad row without breaking the copper-to-edge rule —
+the protrusion cannot be zero with this part. It was 0.386 mm and is now **0.20 mm**: the
+front edge is trimmed back to put the front pads at 0.21 mm copper-to-edge (board 38.7 →
+38.5 mm).
 
 At 0.20 mm the plug's overmold interference is ~0.2 × 12.0 × 1.22 mm ≈ 3 mm³ in the worst
 case, and every real overmold is recessed around the shell by more than that (that recess is
