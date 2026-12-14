@@ -151,3 +151,35 @@ pass rather than a size change:
 DRC 0 violations / 0 unconnected, schematic parity 0, ERC 0. Gerbers, drill file, BOM, CPL and
 both PDFs regenerated from the updated board; no component moved, so the BOM and pick-and-place
 are unchanged. Numbers in `hardware/V3.0/DFM-REPORT.md` §1.3 and §2.1.
+
+# 14th December — A no-hole variant for a one-shot order
+
+Ordering V3.0 has one wrinkle that has nothing to do with the electronics: the board carries a
+2.0 mm non-plated mounting hole, and a non-plated hole is the one thing an assembly house has to
+be told about. It is not in the BOM, it is not in the CPL, and every order needs a remark
+explaining that the 44th footprint is not a missing part.
+
+So there is now a second version, `EASYMODE-NOHOLE/`: V3.0 with that hole deleted. One
+footprint, one drill tool, one mask opening per side, one line of explanation — gone. What is
+left is a board where all 43 footprints are parts, which is the cleanest thing to hand an
+assembler.
+
+The change is small and was made in the KiCad project rather than by editing files: delete
+`SCREW1`, re-fill the pours so the ground plane is continuous where the hole's clearance ring
+used to be, remove the symbol from the schematic, re-plot. Nets, tracks and placement are
+untouched, so the BOM and the pick-and-place file came out byte-identical to V3.0's.
+
+Verified on the regenerated files: DRC 0 violations / 0 unconnected / 0 footprint errors, ERC
+0 / 0, 43 footprints, 175 SMD pads (unchanged), 65 nets, 1832 tracks, and a drill file down to
+three tools — 0.20 mm ×58, 0.60 mm ×4 slots, 0.65 mm ×2 pegs, no 2.0 mm hit. The ground pour was
+confirmed continuous over the old hole location by testing the filled polygons, not by eye.
+Against V3.0's gerbers the outline, silkscreen and paste are identical, each mask has exactly
+one fewer aperture, and the copper differs only at the filled ring plus a few pour vertices that
+moved by ≤0.11 mm.
+
+One thing worth knowing before removing a mounting hole: the rear tip is solid GND pour and the
+nearest track is 1.65 mm from where the hole was, so a hand-drilled 2 mm hole later shorts
+nothing. That is in the README, because "no hole" is a decision someone will want to reverse.
+
+The variant carries its own doc set — README, DFM report and the full turnkey order guide — so
+the folder can be handed to someone who has never seen this project.

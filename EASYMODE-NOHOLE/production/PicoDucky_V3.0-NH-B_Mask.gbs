@@ -1,0 +1,31 @@
+%TF.GenerationSoftware,KiCad,Pcbnew,8.0.9*%
+%TF.CreationDate,2026-12-14T21:49:08+00:00*%
+%TF.ProjectId,PicoDucky_V3.0-NH,5069636f-4475-4636-9b79-5f56332e302d,rev?*%
+%TF.SameCoordinates,Original*%
+%TF.FileFunction,Soldermask,Bot*%
+%TF.FilePolarity,Negative*%
+%FSLAX46Y46*%
+G04 Gerber Fmt 4.6, Leading zero omitted, Abs format (unit mm)*
+G04 Created by KiCad (PCBNEW 8.0.9) date 2026-12-14 21:49:08*
+%MOMM*%
+%LPD*%
+G01*
+G04 APERTURE LIST*
+%ADD10C,0.650000*%
+%ADD11O,2.100000X1.000000*%
+%ADD12O,1.800000X1.000000*%
+G04 APERTURE END LIST*
+D10*
+%TO.C,X1*%
+X-1884700Y2990000D03*
+X-1884700Y-2790000D03*
+D11*
+X-2384000Y-4220000D03*
+D12*
+X1765800Y-4220000D03*
+D11*
+X-2384000Y4420000D03*
+D12*
+X1765800Y4420000D03*
+%TD*%
+M02*
