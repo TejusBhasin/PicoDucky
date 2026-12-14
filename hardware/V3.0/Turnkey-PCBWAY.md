@@ -56,9 +56,9 @@ Set these. Anything not listed, leave at PCBWay's default.
 | Basics | **PCB Qty** | 5 | Minimum. This is your first-article batch |
 | Basics | **Board Thickness** | 1.6 mm | Matches the design and the 0.15 mm drills |
 | Basics | **Min Track/Spacing** | 6/6 mil (0.15/0.15 mm) | The board's true minimum; picking smaller costs more for nothing |
-| Basics | **Min Hole Size** | 0.3 mm | All 58 vias are 0.3 mm |
+| Basics | **Min Hole Size** | 0.15 mm | All 58 vias are 0.15 mm — PCBWay's minimum, so it will carry the small-hole surcharge |
 | Basics | **Gold Fingers** | No | There is no edge connector — the USB-C is a receptacle |
-| Basics | **Surface Finish** | **ENIG (Immersion gold)** | The receptacle's 12 pads and the buttons see wear; HASL works but oxidises and is not flat enough for a 0.3 mm-pitch pad row |
+| Basics | **Surface Finish** | **ENIG (Immersion gold)** | The receptacle's 12 pads and the buttons see wear; HASL works but oxidises and is not flat enough for the 0.5 mm-pitch pad row |
 | Basics | **Copper Weight** | 1 oz | Design assumption for the current and thermal numbers |
 | Basics | **Soldermask Color** | Green, matte black, or any | Cosmetic only |
 | Basics | **Silkscreen Color** | White on green / white on black | Cosmetic only. Keep 0.15 mm minimum width — the board is already at that limit |
@@ -69,7 +69,7 @@ Set these. Anything not listed, leave at PCBWay's default.
 | Advanced | **Castellated Holes** | No | |
 | Advanced | **Impedance Control** | **No** | RP2350's USB is Full Speed (12 Mbit/s). 90 Ω differential is not applicable. Ticking this adds cost and a question you do not need |
 | Advanced | **Via in Pad** | **No** | The thermal vias were moved out of the paste aperture on purpose — see `DFM-REPORT.md` §1.1. This is the box that saves the money and the wicking |
-| Advanced | **Via Process** | **Tenting vias** | All vias are ≤ 0.3 mm, the size PCBWay tents by default. Tented = no solder can get in |
+| Advanced | **Via Process** | **Tenting vias** | Every via is 0.15 mm and fully tented — no solder can get in, and the U1 thermal vias stay under mask |
 | Advanced | **Remove Product No.** | Yes (recommended) | Otherwise an order number is etched into the silkscreen. If you want the order code for traceability, set No |
 | Advanced | **Paper between PCBs** | No | |
 | Advanced | **Electrical Test** | 100 % (default, free) | Fly-probe test on every board. Do not turn this off |
