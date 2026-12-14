@@ -8,13 +8,13 @@ The current revision is **V3.0 (USB-C)**, with its source files in `/hardware/V3
 
 ## Table of Contents
 
-- [Overview](#picoducky-v2.2)
+- [Overview](#picoducky)
 - [Quick Start](#quick-start)
 - [Hardware](#hardware)
 	- [Pinout](#pinout)
 	- [Schematic](#schematic)
 	- [PCB](#pcb)
-	- [BOM/Reproduction](#bom/reproduction)
+	- [BOM/Reproduction](#bomreproduction)
 - [Firmware](#firmware)
 - [Changelog](#changelog)
 - [License](#license)
@@ -24,7 +24,7 @@ The current revision is **V3.0 (USB-C)**, with its source files in `/hardware/V3
 To get started and use it as a security key
 1. Hold the boot button on the board while plugging in the USB-C cable (the button has a `B` mark beside it).
 2. The board will appear as a mass storage device.
-3. Drag and drop the `picofido.uf2` file from `/firmware` onto the device.
+3. Drag and drop the `pico_fido.uf2` file from `/firmware` onto the device.
 
 The board will reboot, and the LEDs on the board should blink. It's now ready to be used as a FIDO security key.
 
@@ -37,6 +37,9 @@ Additional documentation can be found on [picoducky.rudymakes.com/docs](https://
 ### Pinout
 
 ![](attachments/pinout.png)
+
+Pin functions are the same on V3.0 — only the USB connector changed (edge fingers → USB-C receptacle). The exact RP2350 pin numbers and GPIOs are tabulated in [`firmware/README.md`](firmware/README.md#board-pin-map).
+
 ### Schematic
 
 ![](attachments/V3.0-schematic.png)
@@ -62,7 +65,9 @@ Do note that having 2.0mm and ENIG together will lead to high setup fees from yo
 
 ## Firmware
 
-This board uses [Pico Fido](https://github.com/polhenarejos/pico-fido) by [Pol Henarejos](https://github.com/polhenarejos) with slight modifications such as updating the status LED pin number for the board.
+This board uses [Pico Fido](https://github.com/polhenarejos/pico-fido) by [Pol Henarejos](https://github.com/polhenarejos) with slight modifications such as updating the status LED pin number for the board. The ready-to-flash image is `firmware/pico_fido.uf2`.
+
+The USB-C conversion needs no firmware change: V3.0 is still a USB 2.0 full-speed device on the same two RP2350 pins, and the CC pulldowns that make a C-to-C cable work are on the board. The same firmware runs on a V2.2 (USB-A) and a V3.0 (USB-C) board. Board pin map, rebuild and flashing notes are in [`firmware/README.md`](firmware/README.md).
 
 ## Changelog
 
@@ -95,4 +100,4 @@ First ever version
 ---
 ## License
 
-This project is licensed under the CERN Open Hardware Licence Version 2 Weakly Reciprocal [(CERN OHL W)](LICENSE.txt)
+This project is licensed under the CERN Open Hardware Licence Version 2 Weakly Reciprocal [(CERN OHL W)](LICENSE)

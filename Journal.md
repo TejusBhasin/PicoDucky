@@ -84,3 +84,43 @@ I got PCBA so no assembly pics :p
 heres the final pcb image
 
 ![img](https://hc-cdn.hel1.your-objectstorage.com/s/v3/23ab872e737496dae9e3eb95c55f73eade428b58_reee.png)
+
+# V3.0 — Switching To USB-C
+
+The V2.x boards plug in with PCB edge fingers acting as the USB-A plug. That works, but it
+forces a 2.0 mm board so the tongue is thick enough to grip, it never fits a USB-C-only laptop,
+and an edge plug wears out with use. So V3.0 keeps the whole V2.2 circuit and replaces the plug
+with a real USB-C receptacle.
+
+What changed on the board:
+
+- **Connector**: SHOU HAN `TYPE-C16PIN` (LCSC C393939), a 16-pin USB 2.0 receptacle — 12
+  contacts plus 4 shell stakes and 2 locating pegs. It sits on the same 12 mm front tongue.
+- **CC pulldowns**: 5.1 kΩ on CC1 and CC2 (R15, R16). Without these a C-to-C cable sees no sink
+  and never applies VBUS. USB-A has no CC pins, so this is new.
+- **Grounding**: both connector ground rows (A1B12, B1A12) and the four shell stakes are tied to
+  GND, bridged on the bottom layer into the V2.2 ground feed.
+- **Thickness**: back to standard 1.6 mm — the 2.0 mm requirement only existed because the board
+  itself was the plug.
+- **Outline**: 38.5 × 15.0 mm, with the front edge trimmed 0.18 mm so the mating face protrudes
+  only 0.20 mm past the board edge.
+- Everything else — RP2350A, 2 MB QSPI flash, LDO, crystal, ESD diode, two RGB LEDs, two
+  buttons — is carried over unchanged from V2.2.
+
+The layout was re-drawn as a KiCad project (`hardware/V3.0/KiCad`) because the EasyEDA project
+could not take the receptacle cleanly. The V3.0 EasyEDA file in `hardware/V3.0/EasyEDA` is an
+abandoned draft that still uses the PCB-edge footprint — do not fabricate from it.
+
+Checks run on the finished files: DRC and ERC both clean, the RP2350 pad-to-net map compared
+against the V2.2 EasyEDA design pin by pin (identical apart from the connector), gerbers
+re-plotted from the board and byte-compared, BOM and pick-and-place cross-checked against the
+footprints. Manufacturing notes are in `hardware/V3.0/DFM-REPORT.md`, and the ordering
+runbook is `hardware/V3.0/Turnkey-PCBWAY.md`.
+
+Firmware needed no change: it is still a USB 2.0 full-speed device on the same two RP2350 pins,
+and the CC pulldowns are hardware. The same `pico_fido.uf2` runs on a V2.2 and a V3.0 board
+(see `firmware/README.md`).
+
+Still to prove on a real board: how the receptacle sits in a USB-C port with the 0.20 mm tongue
+protrusion, and whether the shell stakes solder reliably on 1.6 mm FR4 (the C393939 drawing
+assumes a 0.80 mm board).

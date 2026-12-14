@@ -6,6 +6,10 @@ board plugs into a USB-C port (or a C-to-A / C-to-C cable) instead of a USB-A po
 The electrical design is otherwise unchanged: same RP2350A, W25Q16 flash, SPX3819
 LDO, crystal, ESD protection, buttons, LEDs and firmware.
 
+The firmware is unchanged as well — V3.0 is still a USB 2.0 full-speed device on the
+same RP2350 pins, and the CC pulldowns are hardware. See [`../../firmware/README.md`](../../firmware/README.md)
+for the board pin map, the flashing steps and how to rebuild.
+
 ## What changed vs V2.2
 
 | | V2.2 | V3.0 |
