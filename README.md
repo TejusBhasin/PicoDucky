@@ -2,7 +2,7 @@
 
 PicoDucky is a minimalist, USB-stick-style RP2350 board designed for use as a security key or rubber ducky.
 
-![](attachments/V2.2_Banner.jpg)
+![](attachments/V3.0-hero.jpg)
 
 The current revision is **V3.0 (USB-C)**, with its source files in `/hardware/V3.0`. Earlier revisions (V1.0 – V2.2, USB-A plug) are kept in `/hardware`.
 
@@ -39,11 +39,18 @@ Additional documentation can be found on [picoducky.rudymakes.com/docs](https://
 ![](attachments/pinout.png)
 ### Schematic
 
-![](attachments/schematic.png)
+![](attachments/V3.0-schematic.png)
 
 ### PCB
 
-![](attachments/pcb.png)
+V3.0 front and back. Every part is on the front side; the back carries the ground pour and the board marking.
+
+<p align="center">
+	<img src="attachments/V3.0-pcb-top.png" width="49%" alt="PicoDucky V3.0 front — USB-C receptacle on the left, RP2350 in the centre, buttons and LEDs on the right">
+	<img src="attachments/V3.0-pcb-bottom.png" width="49%" alt="PicoDucky V3.0 back — ground pour and board marking">
+</p>
+
+All three images are rendered from the design in `/hardware/V3.0/KiCad`. Copper, silkscreen, pads and board outline are exact; the project carries no 3D models, so the component bodies in the renders are KiCad library stand-ins and the USB-C shell is an approximation of the `TYPE-C16PIN`.
 
 ### BOM/Reproduction
 
