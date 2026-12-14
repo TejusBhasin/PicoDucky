@@ -1,10 +1,10 @@
-# PicoDucky V2.2
+# PicoDucky
 
-PicoDucky Version 2.2 is a minimalist, USB-stick-style RP2350 board designed for use as a security key or rubber ducky.
+PicoDucky is a minimalist, USB-stick-style RP2350 board designed for use as a security key or rubber ducky.
 
 ![](attachments/V2.2_Banner.jpg)
 
-All source files for this board are located in `/src/V2.2`.
+The current revision is **V3.0 (USB-C)**, with its source files in `/hardware/V3.0`. Earlier revisions (V1.0 – V2.2, USB-A plug) are kept in `/hardware`.
 
 ## Table of Contents
 
@@ -49,7 +49,7 @@ Additional documentation can be found on [picoducky.rudymakes.com/docs](https://
 
 The BOM and gerber files can be found under `/hardware/{revision}/production`
 
-If you plan on ordering the board make sure to set your board thickness to 2.0mm to ensure it fits snugly in a USB A port. Getting ENIG finish is also recommended as it doesn't oxidize and wears less over time.
+For V1.0 – V2.2 the board plugs in with USB-A PCB edge fingers, so set the board thickness to 2.0mm to ensure it fits snugly in a USB A port. V3.0 uses a USB-C receptacle instead and the standard 1.6mm thickness is fine. Getting ENIG finish is still recommended as it doesn't oxidize and wears less over time. The V3.0 gerbers have to be exported from `hardware/V3.0/EasyEDA/PicoDucky_V3.0.epro` (see the README in that folder).
 
 Do note that having 2.0mm and ENIG together will lead to high setup fees from your PCB fab and will be expensive. For reference getting the minimum order quantity of 5 PCBs and 2 assembled PCBs from JLCPCB with 2.0mm thickness and ENIG costs around $100.
 
@@ -59,6 +59,11 @@ This board uses [Pico Fido](https://github.com/polhenarejos/pico-fido) by [Pol H
 
 ## Changelog
 
+#### V3.0
+- Replaced the USB-A PCB edge plug with a USB-C receptacle (SHOU HAN TYPE-C16PIN, USB 2.0, 16-pin, LCSC C393939)
+- Added 5.1 kΩ pulldowns on CC1/CC2 so the board works with C-to-C cables
+- Shield tied to GND; board thickness can now be the standard 1.6mm
+- Same RP2350, flash, LDO and firmware as V2.2
 #### V2.2
 - Switched down the external flash from 8mb to 2mb to optimize cost
 #### V2.1
