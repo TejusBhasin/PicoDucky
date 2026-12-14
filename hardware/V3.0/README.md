@@ -31,14 +31,16 @@ EasyEDA only produces them from inside the editor (see "Before you order" below)
 
 The footprint is the LCSC/EasyEDA land pattern for C393939, converted to EasyEDA Pro:
 
-- 12 SMD pads, 1.15 mm long, 0.254 mm wide, pitch 0.80 / 0.65 / 0.50 ×7 / 0.65 / 0.80 mm
-  (outer pad centres 6.40 mm apart)
+- 12 SMD pads, 1.15 mm long, 0.30 mm wide (0.60 mm for the A1B12 / A4B9 / B1A12 /
+  B4A9 pads), pitch 0.80 / 0.65 / 0.50 ×7 / 0.65 / 0.80 mm (outer pad centres
+  6.40 mm apart)
 - 4 plated shell slots: front pair 2.1 × 1.0 mm, rear pair 1.8 × 1.0 mm, Ø0.6 mm holes,
   at y = ±4.32 mm
 - 2 non-plated locating pegs Ø0.65 mm at ±2.89 mm
-- body 8.94 × 7.30 mm; placed with the connector origin at x = −116.5 mil, the pads end
-  0.4 mm inside the board edge and the body front face sits 1.2 mm inside it, so the
-  shell overhangs the edge by about 1.2 mm
+- body 8.94 × 7.35 mm; placed with the connector origin at x = −116.5 mil, so the pad
+  row ends 0.39 mm inside the board edge and the moulded body starts about 1.1 mm
+  inside it. The metal shell reaches forward over the pads — confirm the mouth position
+  against the C393939 drawing before ordering
 
 Pad numbers follow the connector contacts, and each symbol pin uses the same number:
 
@@ -56,19 +58,45 @@ Pad numbers follow the connector contacts, and each symbol pin uses the same num
 
 - The connector is centred on the existing 12 × 8.7 mm tongue; its origin is at
   `(-116.5, -3.937)` mil, rotation 0.
-- The two 5.1 kΩ pulldowns sit on the top side behind the pad row at `(20, ±80)` mil,
-  rotated 90°, clear of the connector body.
-- VBUS and D+/D− change layers through vias behind the pad row; the CC lines run on
-  the bottom layer under the connector body.
+- The two 5.1 kΩ pulldowns sit on the top side behind the pad row at `(20, ±80)` mil
+  (R15 rotated 90°, R16 rotated 270°), clear of the connector body.
+- VBUS, D+ and D− change layers through vias behind the pad row and run under the
+  connector body on the bottom layer; the CC lines stay on the top layer.
+- The connector ground is two rails: A1B12 + SH1 + SH3 + R15.2 on one, and
+  B1A12 + SH2 + SH4 + R16.2 on the other. They are joined by a bottom-layer bridge at
+  x = 120 mil and the top rail is tied into the V2.2 ground feed at `(34.6, 133.9)`.
 - The old USB-A pad row and its two 3-mil stubs are removed; the rest of the V2.2
   routing is untouched.
 
+## Verification
+
+The project was checked against V2.2 by parsing the schematic and PCB data:
+
+- **Netlist** — every component pin was extracted from the schematic and compared with
+  V2.2. Apart from the connector, R15/R16 and their two ground symbols, every net is
+  identical. On the connector: A1B12/B1A12/SH1–SH4 → GND, A4B9/B4A9 → VBUS,
+  A6/B6 → USB+D+, A7/B7 → USB_D−, A5 → CC1 → R15 → GND, B5 → CC2 → R16 → GND.
+  A8/B8 (SBU) are deliberately unconnected — the board is USB 2.0 only.
+- **PCB connectivity** — copper (tracks, arcs, vias and pads) was traced per net. VBUS,
+  D+, D−, CC1 and CC2 each form a single connected group that includes the connector
+  pads and reaches the ESD diode / RP2350 side. All six connector ground pads plus
+  R15.2 / R16.2 form one group tied into the V2.2 ground feed at `(34.6, 133.9)`; the
+  rest of the ground net is on the pour, as in V2.2.
+- **Clearances** — different-net copper was checked against the board's 6 mil rule.
+  V3.0 introduces no new violations; the six pre-existing ones around C2/C3 are
+  unchanged from V2.2.
+
+These are offline checks of the project data, not EasyEDA's own DRC — run
+**Design → Check DRC** in the editor before ordering.
+
 ## Before you order
 
-1. Open `EasyEDA/PicoDucky_V3.0.epro` in EasyEDA Pro and run **Design → Check DRC**
-   (the project was edited as data, not inside the editor, so DRC has not been run).
+1. Open `EasyEDA/PicoDucky_V3.0.epro` in EasyEDA Pro, run **Design → Check DRC** and
+   let it update the PCB from the schematic (the project was edited as data, not inside
+   the editor, so EasyEDA's own DRC has not been run).
 2. Review the connector footprint against the C393939 drawing, in particular the
-   shell slots, the ~0.4 mm pad-to-edge gap and the ~1.2 mm shell overhang.
+   shell slots, the 0.39 mm pad-to-edge gap and where the metal shell mouth sits
+   relative to the board edge.
 3. Export gerbers and the pick-and-place file to `production/`, and re-export
    `PCB.pdf` / `Schematic.pdf` if you keep those in the repo.
 4. Standard 1.6 mm thickness is fine now; the 2.0 mm requirement only applied to the
