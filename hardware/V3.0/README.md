@@ -37,10 +37,14 @@ production/
   PickAndPlace.csv             assembly positions (mm, Y up, same frame as gerbers)
 EasyEDA/
   PicoDucky_V3.0.epro          superseded draft — see the note at the end
+Turnkey-PCBWAY.md              order runbook: every field and remark for PCBWay
+DFM-REPORT.md                  measured DFM / electrical / mechanical results
 ```
 
-`Turnkey-PCBWAY.md` covers ordering: what to upload, the board spec to select, and
-the assembly notes.
+`Turnkey-PCBWAY.md` covers ordering: every field on PCBWay's quote and assembly forms,
+what to set, and the remarks to paste. `DFM-REPORT.md` is the measured evidence behind
+it — fab-capability table, electrical and thermal numbers, mechanical fit, and the
+short list of things only a physical board can settle.
 
 ## Design rules and stackup
 
@@ -55,6 +59,17 @@ Set in `PicoDucky_V3.0.kicad_pro`, matching what the V2.2 layout was drawn to:
 | Copper to board edge | 0.2 mm |
 | Via | 0.45 mm pad / 0.3 mm drill |
 | Drills | 0.3 mm (vias), 0.6 mm (4 plated shell slots), 0.65 mm NPTH (2 locating pegs), 2.0 mm NPTH (M2 mounting hole) |
+
+That 0.45 / 0.3 mm via is a 0.075 mm annular ring, which is half of PCBWay's 0.15 mm
+standard. It is a deliberate carry-over from the V2.x layout, which is routed with
+0.15 mm clearances sized around it; growing the vias is not a one-line change (see
+`DFM-REPORT.md` §2.1) and the order remarks ask PCBWay to confirm it.
+
+`U1`'s exposed pad carries four 0.3 mm thermal vias at r = 2.1 mm — inside the pad
+copper, under solder mask, and outside the paste aperture — with the pad's paste and
+mask apertures reduced to 2.4 × 2.4 mm (50 % coverage). Vias inside a paste aperture
+wick solder out of the joint, and 1:1 paste on a 3.4 mm thermal pad is enough to hold
+a QFN up off its perimeter pads; both were fixed in this revision.
 
 The V2.x 2.0 mm thickness requirement only existed because the board itself was the
 USB-A plug; it does not apply to V3.0. ENIG is still recommended, as on V2.x.
@@ -116,9 +131,16 @@ Re-checked on the files in this folder with KiCad 8.0.9:
   C393939 (same pad order and numbering, pad pitches 0.80 / 0.65 / 0.50 ×7 / 0.65 /
   0.80 mm, pad sizes 1.15 × 0.60 and 1.15 × 0.30 mm, shell slots 1.7 mm front /
   1.4 mm rear × 0.6 mm, shell span 8.64 mm, φ0.65 locating pegs 5.78 mm apart).
-- **Gerbers** — the layers in `production/Gerber.zip` re-plot from this `.kicad_pcb`
-  with identical geometry (only the file-header attribute format and the timestamp
-  differ), and the drill file carries the same 0.3/0.6/0.65/2.0 mm tools and slots.
+- **Gerbers** — `production/Gerber.zip` was re-plotted from this `.kicad_pcb` after the
+  thermal-via change, so the two agree by construction. The drill file still carries
+  the same 0.3 / 0.6 / 0.65 / 2.0 mm tools and slots; the only hole changes are the
+  five old in-pad thermal vias removed and four new ones added at r = 2.1 mm.
+- **Thermal pad** — read back from the plotted Gerbers: the `U1` paste and mask
+  apertures are both `RotRect,2.400000X2.400000X315` (50 % of the 3.4 mm pad), and no
+  via lies inside either aperture.
+- **Geometry as ordered** — 58 vias at 0.45 / 0.3 mm; narrowest track 0.15 mm; closest
+  copper to the board edge 0.32 mm (SW1); 44 footprints (43 parts plus the bare M2
+  hole), 175 SMD pads, all on the top side. See `DFM-REPORT.md` for the full table against PCBWay's capability.
 - **CPL** — all 43 placed parts appear with the board's own coordinates in the gerber
   frame; no part is missing or extra. The M2 mounting hole is a bare non-plated hole
   and is deliberately absent from the BOM and CPL.
@@ -130,18 +152,22 @@ shell stakes suit a 1.6 mm board (the C393939 layout note says 0.80 mm — see
 
 ## Before you order
 
-1. The X1 land pattern already matches the footprint LCSC publishes for C393939 (see
-   "Verification"); the remaining check is physical — build one board and plug it in.
-2. Confirm the mouth position against your cable/port: the pad row is 0.96 mm inside
-   the board edge (pad edge 0.39 mm), the metal face of the receptacle sits about
-   0.4 mm behind the board edge and the plastic body starts about 1.0 mm inside it.
-3. The C393939 layout drawing is annotated "THICKNESS 0.80MM", while this board is
-   1.6 mm. The shell stakes sit in plated through-slots and the two φ0.65 locating
-   pegs are through-holes, so the part mounts normally, but on a board twice the
-   thickness the stakes may not protrude underneath. Ask the assembler to confirm the
-   stakes are wetted on a 1.6 mm board before committing to a batch.
-4. Order from `production/Gerber.zip` plus `production/BOM.csv` and
-   `production/PickAndPlace.csv`; see `Turnkey-PCBWAY.md`.
+Order from `production/Gerber.zip` plus `production/BOM.csv` and
+`production/PickAndPlace.csv`, following `Turnkey-PCBWAY.md` field by field. Four things
+in `DFM-REPORT.md` are worth reading first:
+
+1. **Via annular ring** (§2.1) — 0.075 mm against PCBWay's 0.15 mm standard. Expect
+   their DFM report to flag it; the order remarks ask them to confirm rather than
+   change the drill.
+2. **Stencil** (§2.2) — ask for 0.10 mm foil. The QFN pads are 0.2 mm wide and 0.12 mm
+   is only marginal.
+3. **Board protrusion** (§4.1) — the front edge sits 0.40 mm forward of the connector's
+   mating face, so a plug whose overmold is flat will stop 0.40 mm short. Contacts still
+   engage; confirm with your own cables on the first board.
+4. **Shell stakes on 1.6 mm** (§4.2) — the C393939 layout note says "THICKNESS 0.80MM".
+   The stakes sit in through-slots and mount fine, but they will not protrude below a
+   1.6 mm board. Have the assembler solder them on both sides and consider a drop of
+   epoxy at the rear shell joints.
 
 ## The EasyEDA draft
 
