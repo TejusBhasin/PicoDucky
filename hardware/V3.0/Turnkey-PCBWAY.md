@@ -38,7 +38,8 @@ ignore it.
 13. [First-article acceptance test](#13-first-article-acceptance-test)
 14. [Troubleshooting](#14-troubleshooting)
 15. [Re-ordering and scaling up](#15-re-ordering-and-scaling-up)
-16. [One-page checklist](#16-one-page-checklist)
+16. [One run, one shot](#16-one-run-one-shot)
+17. [One-page checklist](#17-one-page-checklist)
 
 ---
 
@@ -61,6 +62,10 @@ Everything the two forms will ask you for, on one screen:
 | Quantity | 5 boards / 5 assembled (PCBWay's 2-layer prototype minimum) |
 
 If any field on the form disagrees with this table, this table wins and the form is wrong.
+
+**Ordering only once?** Read [section 16](#16-one-run-one-shot) before you pay. It lists what can
+still go wrong when every field here is entered correctly — drill sizes, hole plating, stencil,
+rails, stakes — with the exact reply for each.
 
 ---
 
@@ -228,6 +233,8 @@ min drill 0.20 mm. Please note:
 5) Please do not scale the outline; the front edge is a 12.0 mm wide neck and its position
    relative to the USB-C pads is critical.
 6) Electrical test 100 % on all 5 boards.
+7) If you panelise, please put the breakaway tabs on the wide (rear) end of the board, not
+   across the 12.0 mm USB-C end. Do not v-score the outline.
 ```
 
 ---
@@ -242,6 +249,7 @@ design the expected result is **clean, with at most two informational notes**.
 | Nothing on the drill side | Expected. 0.20 mm is their smallest standard hole and 8:1 their standard aspect limit | Nothing |
 | Note on the two 0.65 mm **non-plated** holes | Expected — the receptacle's locating pegs | Nothing |
 | Note on the 2.0 mm **non-plated** hole | Expected — the M2 mounting hole | Nothing |
+| The 0.65 mm or 2.0 mm holes listed as **plated**, or no NPTH/PTH distinction at all | The most common drill-file mistake, and the one that stops the connector seating | Stop. Tell them those three holes are non-plated by design (section 16.1). Re-upload if their parse is wrong |
 | "Minimum drill 0.20 mm" or "small hole" warning | Should not appear. If it does, the zip is not this design | Stop. Re-upload `production/Gerber.zip` |
 | "Aspect ratio 8:1" advisory | You are at the limit by design | Reply with the template in section 10.4; do not change the file |
 | "Via in pad" flag | Should not appear — the vias are outside the paste aperture | Stop. The zip is stale; re-export from the KiCad board |
@@ -296,6 +304,10 @@ Assembly notes:
 6) Please report any part substitution before building. No different-value substitutes.
 7) Do not wash or ultrasonic-clean the USB-C receptacle after assembly; keep flux out of the
    contacts.
+8) Please bake moisture-sensitive parts per J-STD-033 before reflow (U1, U8 and the connector
+   are the ones that matter) and use a profile for a 1.6 mm board with a large thermal pad.
+9) Please send one photo of the assembled USB-C area (top side, under the shell) with the
+   shipment, so the stake joints can be seen.
 ```
 
 ### 6.3 The one assembly step reflow cannot do
@@ -685,7 +697,76 @@ something fails, the numbered step tells you which subsystem to look at before y
 
 ---
 
-## 16. One-page checklist
+## 16. One run, one shot
+
+If you only get one order, this is the section that matters. Everything below can still go wrong
+when every field in this document is entered correctly. There are two families, and they are
+handled in two different places:
+
+- **Silent changes** the fab or assembler makes without asking — a drill size, a plating, a
+  stencil, a rail. Caught by reading their DFM report and assembly drawing, and refused in
+  writing **before** you pay.
+- **Physical unknowns** no order can close — seating, stake retention, reflow. Caught by the
+  acceptance test in section 13, on five boards instead of one.
+
+### 16.1 Silent changes, and how to refuse them
+
+| Risk | Why it happens on a perfect order | Fix |
+|---|---|---|
+| **Drills enlarged to 0.30 mm** | Their DFM may read 8:1 as "advanced" and upsize the holes to clear the flag | **Refuse.** 0.20 mm is the largest drill that keeps a 0.15 mm ring on a 0.50 mm pad: at 0.30 mm the ring is 0.10 mm, below their own 0.15 mm minimum. Pay the small-hole surcharge instead (16.4) |
+| **Board made 1.2 or 2.0 mm** | Thickness stock preference, or a "for stiffness" suggestion | Refuse. 1.6 mm is fixed twice over: the 8:1 ratio, and the connector height the fit was checked at |
+| **0.65 mm peg holes plated** | NPTH/PTH mix-up — the single most common drill mistake | The DFM must list them **non-plated**. Plated, a 0.65 mm peg will not enter a ~0.60 mm hole and the connector sits proud of the board — the one mistake that can end the run. Check it on the DFM, then again by dry-fitting X1 (16.3, step 4). Fix by reaming with a 0.65 mm bit — mechanical only, plating loss is irrelevant |
+| **2.0 mm M2 hole plated** | Same | Cosmetic: ream to 2.0 mm |
+| **Shell slots routed wider than 0.6 mm** | A router bit has a minimum width | Acceptable — the stake fillet fills the gap. Above ~1.0 mm, add epoxy at the rear joints |
+| **Tabs or v-score across the USB-C end** | Panelisation is automatic and nobody looks at it | Remark 7 asks for tabs at the rear end. If the panel drawing shows them at the connector end, reply before they cut. **Never sand the front edge** — copper is 0.206 mm from it |
+| **0.12 mm stencil instead of 0.10 mm** | Not every line offers 0.10 mm | Acceptable — area ratio 0.68 is a marginal pass (`DFM-REPORT.md` §2.2). Refuse 0.15 mm (0.54) |
+| **X1 substituted** | Stock | **Never.** A different 16-pin USB-C has a different land pattern. Take the boards with X1 unplaced, or wait |
+| **R15/R16 substituted with a taller body** | Stock | Refuse — there is only 0.28 mm clearance under the shell |
+| **Parts not baked** | Default process | Assembly remark 8 asks for a J-STD-033 bake |
+| **Assembly drawing shows X1 or U1 rotated** | CPL rotation convention | Fix it in the preview; that is the last free moment |
+
+**The hole-sizing worry that is not a problem:** a 0.15 mm annular ring against a typical
+±0.05–0.075 mm drill registration still leaves copper all round the hole. The 0.20 mm drill is
+marginal in *aspect ratio*, not in ring width — which is why the answer to any drill question is
+"keep 0.20 mm and 1.6 mm", never "make the hole bigger".
+
+### 16.2 Physical unknowns, and the cheapest insurance
+
+| Unknown | Why no order fixes it | Insurance |
+|---|---|---|
+| Receptacle seats in your cables | The 0.20 mm protrusion is the physical minimum; the front edge cannot be pulled back further without breaking copper-to-edge | Test C-to-C, C-to-A and your chunkiest overmold on board #1 (steps 7–9). There is no board-level fix if one bottoms out — only a different cable |
+| Shell stakes hold on 1.6 mm | Stakes are sized for a 0.80 mm board | Stake soldering (remark 4), then epoxy at the rear joints if loose |
+| QFN reflow / voiding | Depends on the assembler's profile | 0.10 mm stencil + 50 % paste; ask whether X-ray is offered as an option |
+| Pads bridged under the shell | 12 pads at 0.50 mm pitch, partly hidden by the connector body | Loupe inspection at step 1. The free electrical test is **bare board only** — it proves nothing about the assembly |
+
+### 16.3 The one-run playbook
+
+1. **Get it in writing before paying.** One message covering: 0.20 mm drills unchanged, 1.6 mm
+   thickness, 0.10 mm stencil, stakes hand-soldered both sides, no substitution on
+   X1/U1/U5/U7/U8/L1/R15/R16, the 0.65 and 2.0 mm holes non-plated, rails at the rear end. If
+   they answer all seven, the order is as safe as an order can be made.
+2. **Cheap insurance:** ask for **5 extra bare boards** on the same order. Fabrication is a
+   small fraction of the assembly price, and five bare boards let you hand-build a fallback if
+   the assembler damages one.
+3. **Approve the assembly drawing** against section 8. It is the last moment a rotation is free.
+4. **On arrival, dry-fit X1 before anything else.** Pegs in their holes, body flat on the
+   tongue, all four stakes in their slots. That one check catches the plating mistake.
+5. **Continuity first (steps 2–6), then power.** Never plug in a board that beeps between VBUS
+   and GND.
+6. **One board at a time.** Prove board #1 end to end before touching #2. A failure on #1 with
+   four untouched boards is a design answer; four boards used up on the same fault is not.
+
+### 16.4 If their DFM refuses the 0.20 mm drill
+
+> The 0.20 mm drills are the design minimum: 58 vias at 0.50 mm pad / 0.20 mm drill gives a
+> 0.15 mm (6 mil) annular ring, which is your stated minimum. A 0.30 mm drill would leave a
+> 0.10 mm ring and fail your own rule, and the pads cannot grow because the board is routed to
+> 0.15 mm clearances. Please quote the small-hole / high-aspect surcharge for 0.20 mm and
+> proceed at 1.6 mm thickness.
+
+---
+
+## 17. One-page checklist
 
 Print this and tick as you go.
 
@@ -703,6 +784,8 @@ Print this and tick as you go.
 - [ ] Tenting vias, 100 % electrical test
 - [ ] Fabrication remarks pasted (section 4)
 - [ ] DFM report clean except the non-plated-hole notes
+- [ ] DFM lists the 0.65 mm and 2.0 mm holes as **non-plated**
+- [ ] Panel drawing: no tabs or v-score across the USB-C end
 
 **Assembly**
 - [ ] Turnkey, **top** side only, 5 boards
@@ -711,9 +794,11 @@ Print this and tick as you go.
 - [ ] Assembly remarks pasted (section 6.2), stakes hand-soldered
 - [ ] R15/R16 = **5.1 kΩ**, U1/U5/X1/L1 part numbers confirmed
 - [ ] No different-value substitutions
+- [ ] Stakes hand-soldered both sides confirmed; MSL bake requested
 - [ ] Assembly drawing approved against section 8
 
 **After arrival**
+- [ ] X1 dry-fits: both pegs enter, body flat, four stakes in their slots — **before any power**
 - [ ] Visual inspection (section 12)
 - [ ] Continuity: VBUS, 3V3, 1V1 all open to GND
 - [ ] CC1/CC2 ≈ 5.1 kΩ to GND
