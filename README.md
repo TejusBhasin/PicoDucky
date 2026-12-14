@@ -49,7 +49,7 @@ Additional documentation can be found on [picoducky.rudymakes.com/docs](https://
 
 The BOM and gerber files can be found under `/hardware/{revision}/production`
 
-For V1.0 – V2.2 the board plugs in with USB-A PCB edge fingers, so set the board thickness to 2.0mm to ensure it fits snugly in a USB A port. V3.0 uses a USB-C receptacle instead and the standard 1.6mm thickness is fine. Getting ENIG finish is still recommended as it doesn't oxidize and wears less over time. The V3.0 gerbers have to be exported from `hardware/V3.0/EasyEDA/PicoDucky_V3.0.epro` (see the README in that folder).
+For V1.0 – V2.2 the board plugs in with USB-A PCB edge fingers, so set the board thickness to 2.0mm to ensure it fits snugly in a USB A port. V3.0 uses a USB-C receptacle instead and the standard 1.6mm thickness is fine. Getting ENIG finish is still recommended as it doesn't oxidize and wears less over time. V3.0 ships ready-to-order gerbers, BOM and pick-and-place files in `hardware/V3.0/production`, and the design itself is the KiCad project in `hardware/V3.0/KiCad` (see `hardware/V3.0/README.md` and `hardware/V3.0/Turnkey-PCBWAY.md`).
 
 Do note that having 2.0mm and ENIG together will lead to high setup fees from your PCB fab and will be expensive. For reference getting the minimum order quantity of 5 PCBs and 2 assembled PCBs from JLCPCB with 2.0mm thickness and ENIG costs around $100.
 

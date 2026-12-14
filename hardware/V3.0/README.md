@@ -14,35 +14,57 @@ LDO, crystal, ESD protection, buttons, LEDs and firmware.
 | CC pins | none (USB-A has no CC) | CC1/CC2 each pulled down with 5.1 kΩ (R15, R16) so C-to-C cables supply VBUS |
 | Shield | n/a | 4 shell stakes tied to GND |
 | Connector part | — | SHOU HAN `TYPE-C16PIN`, LCSC **C393939** |
+| Board outline | 38.7 × 15.0 mm, 12.0 mm wide front tongue | same outline and same front tongue |
 
-Everything else (footprints, placement of the RP2350/flash/LDO section, stackup,
-2-layer routing style) is carried over from V2.2.
+Component placement, stackup and the 2-layer routing style are carried over from
+V2.2; only the front of the board around the connector changed.
 
 ## Files
 
-- `EasyEDA/PicoDucky_V3.0.epro` — complete EasyEDA Pro project (schematic + PCB)
-- `production/BOM.csv` — BOM for JLCPCB assembly (connector + two 5.1 kΩ added,
-  USB-A PCB pad row removed)
+```
+KiCad/          the board as a KiCad 8 project — this is the authoritative design
+  PicoDucky_V3.0.kicad_pcb     board: footprints, routing, copper pours
+  PicoDucky_V3.0.kicad_sch     schematic (netlist source)
+  PicoDucky_V3.0.kicad_pro     board setup + design rules
+  PicoDucky_V3.0-Schematic.pdf schematic PDF
+  PicoDucky_V3.0-PCB.pdf       top copper / silk / mask / outline
+  DRC.rpt, ERC.rpt             KiCad 8 check reports (both clean)
+production/
+  Gerber.zip                   fabrication set: 2 copper, 2 mask, 2 silk, outline,
+                               Excellon drill, drill map, Gerber job file
+  BOM.csv                      assembly BOM with LCSC part numbers
+  PickAndPlace.csv             assembly positions (mm, Y up, same frame as gerbers)
+EasyEDA/
+  PicoDucky_V3.0.epro          superseded draft — see the note at the end
+```
 
-`PCB.pdf`, `Schematic.pdf`, the STEP model and the gerbers are **not** included:
-EasyEDA only produces them from inside the editor (see "Before you order" below).
+`Turnkey-PCBWAY.md` covers ordering: what to upload, the board spec to select, and
+the assembly notes.
 
-## Connector footprint
+## Design rules and stackup
 
-The footprint is the LCSC/EasyEDA land pattern for C393939, converted to EasyEDA Pro:
+Set in `PicoDucky_V3.0.kicad_pro`, matching what the V2.2 layout was drawn to:
 
-- 12 SMD pads, 1.15 mm long, 0.30 mm wide (0.60 mm for the A1B12 / A4B9 / B1A12 /
-  B4A9 pads), pitch 0.80 / 0.65 / 0.50 ×7 / 0.65 / 0.80 mm (outer pad centres
-  6.40 mm apart)
-- 4 plated shell slots: front pair 2.1 × 1.0 mm, rear pair 1.8 × 1.0 mm, Ø0.6 mm holes,
-  at y = ±4.32 mm
-- 2 non-plated locating pegs Ø0.65 mm at ±2.89 mm
-- body 8.94 × 7.35 mm; placed with the connector origin at x = −116.5 mil, so the pad
-  row ends 0.39 mm inside the board edge and the moulded body starts about 1.1 mm
-  inside it. The metal shell reaches forward over the pads — confirm the mouth position
-  against the C393939 drawing before ordering
+| | |
+|---|---|
+| Layers | 2 (F.Cu, B.Cu) |
+| Thickness | 1.6 mm |
+| Minimum track width | 0.15 mm |
+| Minimum clearance | 0.15 mm |
+| Copper to board edge | 0.2 mm |
+| Via | 0.45 mm pad / 0.3 mm drill |
+| Drills | 0.3 mm (vias), 0.6 mm (4 plated shell slots), 0.65 mm NPTH (2 locating pegs), 2.0 mm NPTH (M2 mounting hole) |
 
-Pad numbers follow the connector contacts, and each symbol pin uses the same number:
+The V2.x 2.0 mm thickness requirement only existed because the board itself was the
+USB-A plug; it does not apply to V3.0. ENIG is still recommended, as on V2.x.
+
+## Connector
+
+`TYPE-C16PIN` (LCSC C393939) is a 16-pin USB 2.0 receptacle: a single row of 12
+contacts plus 4 shell stakes, 2 non-plated locating pegs, body 8.94 × 7.35 mm.
+
+Pads are numbered after the connector contacts and the schematic pins use the same
+numbers:
 
 | pad | contact | net |
 |---|---|---|
@@ -50,54 +72,54 @@ Pad numbers follow the connector contacts, and each symbol pin uses the same num
 | A4B9, B4A9 | VBUS | VBUS |
 | A6, B6 | D+ | USB+D+ |
 | A7, B7 | D− | USB_D- |
-| A5 | CC1 | CC1 → R15 → GND |
-| B5 | CC2 | CC2 → R16 → GND |
+| A5 | CC1 | CC1 → R15 (5.1 kΩ) → GND |
+| B5 | CC2 | CC2 → R16 (5.1 kΩ) → GND |
 | A8, B8 | SBU1/SBU2 | not connected (USB 2.0 only) |
 
-## Layout notes
+The connector sits on the 12.0 mm wide front tongue with its pad row 0.39 mm inside
+the board edge, so the receptacle mouth is flush with the edge. R15/R16 are on the
+top side behind the pad row, clear of the connector body.
 
-- The connector is centred on the existing 12 × 8.7 mm tongue; its origin is at
-  `(-116.5, -3.937)` mil, rotation 0.
-- The two 5.1 kΩ pulldowns sit on the top side behind the pad row at `(20, ±80)` mil
-  (R15 rotated 90°, R16 rotated 270°), clear of the connector body.
-- VBUS, D+ and D− change layers through vias behind the pad row and run under the
-  connector body on the bottom layer; the CC lines stay on the top layer.
-- The connector ground is two rails: A1B12 + SH1 + SH3 + R15.2 on one, and
-  B1A12 + SH2 + SH4 + R16.2 on the other. They are joined by a bottom-layer bridge at
-  x = 120 mil and the top rail is tied into the V2.2 ground feed at `(34.6, 133.9)`.
-- The old USB-A pad row and its two 3-mil stubs are removed; the rest of the V2.2
-  routing is untouched.
+## Notes on the project files
+
+- The board is generated as data rather than drawn by hand, so footprints are
+  embedded per component (`PicoDucky:<reference>`) instead of coming from a shared
+  footprint library. Editing the board in KiCad works normally; there is no library
+  to install.
+- The schematic uses one generic symbol per part with the net written on each pin
+  (net labels, not drawn wiring) so that the netlist stays exact. It is meant to be
+  read as a connection table, not as a drawn schematic.
+- Footprints carry no 3D models, so no STEP export is included.
 
 ## Verification
 
-The project was checked against V2.2 by parsing the schematic and PCB data:
+Checked on the files in this folder with KiCad 8.0.9:
 
-- **Netlist** — every component pin was extracted from the schematic and compared with
-  V2.2. Apart from the connector, R15/R16 and their two ground symbols, every net is
-  identical. On the connector: A1B12/B1A12/SH1–SH4 → GND, A4B9/B4A9 → VBUS,
-  A6/B6 → USB+D+, A7/B7 → USB_D−, A5 → CC1 → R15 → GND, B5 → CC2 → R16 → GND.
-  A8/B8 (SBU) are deliberately unconnected — the board is USB 2.0 only.
-- **PCB connectivity** — copper (tracks, arcs, vias and pads) was traced per net. VBUS,
-  D+, D−, CC1 and CC2 each form a single connected group that includes the connector
-  pads and reaches the ESD diode / RP2350 side. All six connector ground pads plus
-  R15.2 / R16.2 form one group tied into the V2.2 ground feed at `(34.6, 133.9)`; the
-  rest of the ground net is on the pour, as in V2.2.
-- **Clearances** — different-net copper was checked against the board's 6 mil rule.
-  V3.0 introduces no new violations; the six pre-existing ones around C2/C3 are
-  unchanged from V2.2.
+- **DRC** — `KiCad/DRC.rpt`: 0 violations, 0 unconnected pads.
+- **ERC** — `KiCad/ERC.rpt`: 0 errors, 0 warnings.
+- **Connector nets** — read back from the board: A1B12/B1A12/SH1–SH4 → GND,
+  A4B9/B4A9 → VBUS, A6/B6 → USB+D+, A7/B7 → USB_D-, A5 → CC1, B5 → CC2, A8/B8
+  unconnected; R15 bridges CC1–GND, R16 bridges CC2–GND.
+- **Gerbers and BOM/CPL** are exported from the same `.kicad_pcb` as the DRC report
+  above, so the fabrication and assembly files match the checked board.
 
-These are offline checks of the project data, not EasyEDA's own DRC — run
-**Design → Check DRC** in the editor before ordering.
+Not checked here: the connector land pattern against the C393939 drawing (see
+"Before you order"), and the physical fit of the receptacle in a USB-C port.
 
 ## Before you order
 
-1. Open `EasyEDA/PicoDucky_V3.0.epro` in EasyEDA Pro, run **Design → Check DRC** and
-   let it update the PCB from the schematic (the project was edited as data, not inside
-   the editor, so EasyEDA's own DRC has not been run).
-2. Review the connector footprint against the C393939 drawing, in particular the
-   shell slots, the 0.39 mm pad-to-edge gap and where the metal shell mouth sits
-   relative to the board edge.
-3. Export gerbers and the pick-and-place file to `production/`, and re-export
-   `PCB.pdf` / `Schematic.pdf` if you keep those in the repo.
-4. Standard 1.6 mm thickness is fine now; the 2.0 mm requirement only applied to the
-   V2.x USB-A edge plug.
+1. Compare the X1 land pattern with the C393939 drawing once: pad row (0.80 / 0.65 /
+   0.50 ×7 / 0.65 / 0.80 mm, outer centres 6.40 mm apart), the four shell slots and
+   the two locating pegs.
+2. Confirm the receptacle mouth position against your cable/port: the pad row is
+   0.39 mm inside the board edge, the moulded body starts about 1.1 mm inside it.
+3. Order from `production/Gerber.zip` plus `production/BOM.csv` and
+   `production/PickAndPlace.csv`; see `Turnkey-PCBWAY.md`.
+
+## The EasyEDA draft
+
+`EasyEDA/PicoDucky_V3.0.epro` is an earlier attempt at the same conversion, edited
+as data inside the EasyEDA Pro project format. Its connector X1 still uses the
+PCB-edge footprint (`USBC_PCB`) rather than the C393939 receptacle, so its layout is
+not the V3.0 board. **Do not fabricate from it.** It is kept only for reference; the
+KiCad project in this folder is the design.
