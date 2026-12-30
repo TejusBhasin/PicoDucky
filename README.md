@@ -6,6 +6,8 @@ PicoDucky is a minimalist, USB-stick-style RP2350 board designed for use as a se
 
 The current revision is **V3.0 (USB-C)**, with its source files in `/hardware/V3.0`. Earlier revisions (V1.0 – V2.2, USB-A plug) are kept in `/hardware`.
 
+There is also a **no-mounting-hole variant** in [`EASYMODE-NOHOLE/`](EASYMODE-NOHOLE/README.md): the same V3.0 board with the 2.0 mm M2 hole removed, which makes the manufacturing order simpler (three drill tools, and every footprint on the board is a part).
+
 ## Table of Contents
 
 - [Overview](#picoducky)
